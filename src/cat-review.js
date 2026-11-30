@@ -34,5 +34,8 @@ export function mountCatReview({cats,getKitten,camera}){
   if(solo.checked){hidden=true;for(let i=0;i<cats.length;i++)cats[i].group.visible=i===id;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=id===20}
   const pos=id===20?getKitten()?.root?.parent?.position:cats[id]?.group?.position;
   if(!pos)return;camera.position.set(pos.x+9,13,pos.z+12);camera.lookAt(pos.x,.54,pos.z);camera.zoom=2.45;camera.updateProjectionMatrix();
+  // During operator inspection, orient the selected cat toward the preview camera.
+  const actor=id===20?getKitten()?.root?.parent:cats[id]?.group;
+  if(actor)actor.rotation.y=Math.atan2(9,12);
  }};
 }
