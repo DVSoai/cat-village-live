@@ -55,7 +55,7 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  function handle(type,user,payload){if(type==='chat'){const cmd=typeof payload==='string'?payload:payload?.text||'';model.command(user,cmd)}}
  function render(now,dt,paused=false){
   if(!paused)model.tick();const s=model.snapshot(),t=now*.001;
-  for(let i=0;i<boatRoots.length;i++){const o=boatRoots[i];o.visible=s.mini?.kind==='boat';if(o.visible){const progress=1-s.mini.timeLeft/75000;o.position.set(6.1+(i-1.5)*.62+.15*Math.sin(t+i),.2+.035*Math.sin(t*4+i),6.5-2.2*progress*(.83+i*.08));o.rotation.y=.12*Math.sin(t*2+i)}}
+  for(let i=0;i<boatRoots.length;i++){const o=boatRoots[i];o.visible=s.mini?.kind==='boat';if(o.visible){const progress=1-s.mini.timeLeft/75000;const match=window.__catVillageGames21?.round;const paddles=match?.type==='boat'?[...match.participants.values()].filter(p=>p.choice===i+1).reduce((sum,p)=>sum+p.score,0):0;o.position.set(6.1+(i-1.5)*.62+.15*Math.sin(t+i),.2+.035*Math.sin(t*4+i),6.5-2.2*progress*(.85+Math.min(1.1,paddles*.025)));o.rotation.y=.12*Math.sin(t*2+i)}}
   const fishing=s.mini?.kind==='fishing';rod.visible=float.visible=fish.visible=fishing;if(fishing){rod.rotation.z=.25+Math.sin(t*2)*.12;float.position.y=.33+Math.sin(t*4)*.11;fish.position.y=.3+.25*Math.max(0,Math.sin(t*2))}
   const picking=s.mini?.kind==='flowers';for(let i=0;i<flowerHeads.length;i++){const o=flowerHeads[i];o.visible=picking;if(picking)o.scale.setScalar(.16+.04*Math.sin(t*3+i))}
   chest.visible=s.chestActive;if(chest.visible){chest.rotation.y=Math.sin(t*3)*.1;lid.rotation.x=Math.sin(t*7)*.3-.35;chest.position.y=.25+Math.sin(t*4)*.06}
