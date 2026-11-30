@@ -33,7 +33,7 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  
  const rainbow=new THREE.Group();world.add(rainbow);rainbow.visible=false;rainbow.position.set(0,3,-7);const rainbowColors=['#f38a88','#ffe7a3','#a5df9f','#91c8f2','#c4acf3'];for(let i=0;i<5;i++){const line=new THREE.Mesh(new THREE.TorusGeometry(4.2+i*.2,.085,5,40,Math.PI),new THREE.MeshBasicMaterial({color:rainbowColors[i]}));line.rotation.z=0;rainbow.add(line)}
  function pop(text){notice.textContent=text;noticeUntil=performance.now()+5000;notice.classList.add('show');announce(text)}
- const model=new Events12({storage:localStorage,onEffect:e=>{
+ const model=new Events12({storage:localStorage,canStart:()=>!window.__catVillageGames21?.round,onEffect:e=>{
   onEvent(e);
   if(e.type==='mini_start'){pop(({boat:'⛵ ĐUA THUYỀN! Gõ !thuyen 1-4',fishing:'🎣 THI CÂU CÁ! Gõ cau rồi giat',flowers:'🌸 THI HÁI HOA! Gõ !hoa',cooking:'🥐 THI NẤU ĂN! Gõ !nau'})[e.kind]);burst(0,0,'🏁',12)}
   if(e.type==='mini_end'){pop('🏆 '+e.winner+' thắng '+({boat:'đua thuyền',fishing:'thi câu cá',flowers:'thi hái hoa',cooking:'thi nấu ăn'})[e.kind]+'! '+e.detail);burst(0,0,'🏆',16)}
