@@ -101,7 +101,7 @@ liveButton.onclick=()=>{
  const url=document.getElementById('liveUrl').value.trim();
  try{const parsed=new URL(url);if(!['ws:','wss:'].includes(parsed.protocol))throw Error()}catch{liveStatus.textContent='URL WebSocket không hợp lệ';return}
  stopLive=connectLive({url,onStatus:s=>liveStatus.textContent=statusLabels[s]||s,onEvent:e=>{
- const payload=e.type==='chat'?{text:e.data,avatar:e.avatar}:e.type.startsWith('gift_')?{count:e.data,coins:e.coins,avatar:e.avatar}:e.data;
+ const payload=e.type==='chat'?{text:e.data,avatar:e.avatar}:e.type.startsWith('gift_')?{count:e.data,coins:e.coins,avatar:e.avatar,giftName:e.giftName}:e.data;
  window.handleTikTokEvent(e.type,e.user,payload);
  }});
  liveButton.textContent='Ngắt kết nối';
