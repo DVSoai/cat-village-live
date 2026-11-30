@@ -105,3 +105,25 @@ test('800 active actor cap, names in persistent Top 3, and no permanent resident
  assert.ok(Object.keys(m.data.users).length>=800);
  assert.equal(m.top(3).length,3);
 });
+
+test('five-minute virtual LIVE run finishes two territory and racing rounds, respawns boss and offers first quiz',()=>{
+ const h=setup(),m=h.make();
+ m.interact('chat','Lan',{text:'!cam',avatar:'https://example.com/lan.png'});
+ m.interact('chat','Minh','!xanh');m.interact('chat','Minh','cho doi xanh');
+ for(let i=0;i<300;i++){h.move(1000);m.tick(1000);if(i%30===0)m.interact('like','Lan',{count:5})}
+ assert.ok(m.territory.round>=3,'two territory rounds should end within 5 minutes');
+ assert.ok(m.race.round>=3,'two marble races should end within 5 minutes');
+ assert.equal(m.boss.active,true,'boss must respawn at minute five');
+ assert.ok(h.events.some(e=>e.type==='quiz_start'),'Miu should announce question at minute five');
+ assert.ok(h.events.filter(e=>e.type==='territory_winner').length>=2);
+ assert.ok(h.events.filter(e=>e.type==='race_winner').length>=2);
+});
+test('reload restores familiar kittens without pretending a fresh viewer joined',()=>{
+ const h=setup(),m=h.make();
+ m.interact('chat','Lan',{text:'Meo meo',avatar:'https://example.com/lan.jpg'});
+ const joins=h.events.filter(e=>e.type==='kitten_join').length;
+ const reloaded=h.make();
+ assert.equal(reloaded.actors.get('lan').name,'Lan');
+ assert.equal(reloaded.actors.get('lan').avatar,'https://example.com/lan.jpg');
+ assert.equal(h.events.filter(e=>e.type==='kitten_join').length,joins);
+});
