@@ -19,7 +19,7 @@ export function mountCatReview({cats,getKitten,camera}){
  const labels={walk:'Đi',run:'Chạy',sit:'Ngồi',lie:'Nằm',sleep:'Ngủ cuộn',groom:'Rửa mặt',stretch:'Rướn',jump:'Nhảy/đáp',idle:'Đứng'};
  const moods=document.createElement('div');moods.className='cat-qa-buttons';section.appendChild(moods);
  const moodNames={happy:'Vui',sad:'Buồn',hungry:'Đói',tired:'Mệt',sleepy:'Buồn ngủ',surprised:'Ngạc nhiên'};
- let until=0;
+ let until=0,hidden=false;
  const target=()=>Number(select.value)===20?getKitten():cats[Number(select.value)]?.visualRig;
  function showInfo(){const id=Number(select.value);const c=id===20?getKitten()?.profile:CAT_ROSTER[id];data.textContent=c?(c.breed+' · mắt '+c.eyes+' · '+c.personality):'Chưa tải mèo';until=performance.now()+12000}
  select.onchange=showInfo;
@@ -27,11 +27,11 @@ export function mountCatReview({cats,getKitten,camera}){
  const moodLabel=document.createElement('p');moodLabel.textContent='Biểu cảm';section.appendChild(moodLabel);
  for(const mood of CAT_MOODS){const b=document.createElement('button');b.textContent=moodNames[mood];b.onclick=()=>{target()?.react(mood,4500);until=performance.now()+12000};moods.appendChild(b)}
  function restoreAll(){for(const cat of cats)cat.group.visible=true;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=true}
- solo.onchange=()=>{if(!solo.checked)restoreAll()};
+ solo.onchange=()=>{if(!solo.checked){restoreAll();hidden=false}};
  const overview=document.createElement('button');overview.textContent='↩ Trở lại toàn cảnh';overview.onclick=()=>{until=0;restoreAll()};section.appendChild(overview);
  panel.appendChild(section);showInfo();until=0;
- return {render(now){if(now>=until){restoreAll();return}const id=Number(select.value);
-  if(solo.checked){for(let i=0;i<cats.length;i++)cats[i].group.visible=i===id;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=id===20}
+ return {render(now){if(now>=until){if(hidden){restoreAll();hidden=false}return}const id=Number(select.value);
+  if(solo.checked){hidden=true;for(let i=0;i<cats.length;i++)cats[i].group.visible=i===id;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=id===20}
   const pos=id===20?getKitten()?.root?.parent?.position:cats[id]?.group?.position;
   if(!pos)return;camera.position.set(pos.x+9,13,pos.z+12);camera.lookAt(pos.x,.54,pos.z);camera.zoom=2.45;camera.updateProjectionMatrix();
  }};
