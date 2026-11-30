@@ -12,6 +12,10 @@ import {mountCatReview} from './cat-review.js';
 import {AdaptiveQuality,clampCatPosition} from './performance20.js';
 import {CareerScheduler} from './careers20.js';
 import {mountOperator20} from './operator20.js';
+import {QAMonitor} from './qa20.js';
+const qa20=new QAMonitor();
+window.addEventListener('error',e=>qa20.error(e.message));
+window.addEventListener('unhandledrejection',e=>qa20.error(e.reason?.message||e.reason));
 const career20=new CareerScheduler();
 let catReview=null;
 let progress12=null;
@@ -104,7 +108,7 @@ const governor=new AdaptiveQuality({initialDpr:quality,maxDpr:Math.min(1.5,devic
 renderer.setPixelRatio(quality);resize();
 let lastReportedFps=0;
 let last=performance.now(),elapsed=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;const sample=governor.sample(now);if(sample){lastReportedFps=sample.fps;const w=screen.clientWidth,h=screen.clientHeight;perf.textContent='FPS đo: '+sample.fps.toFixed(1)+' (thấp nhất '+sample.minObserved.toFixed(1)+') · '+w+'×'+h+' · '+(Math.abs(w/h-9/16)<.004?'9:16':'Sai tỷ lệ')+' · '+renderer.info.render.calls+' draw calls · DPR '+sample.dpr.toFixed(2);if(sample.changed){quality=sample.dpr;renderer.setPixelRatio(quality);resize()}renderer.shadowMap.enabled=quality>=.95}state.clock=(state.clock+dt/(30*60))%1;const hour=Math.floor(state.clock*24),minute=Math.floor(state.clock*1440)%60,night=state.night||hour>=19||hour<6;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;qa20.frame(now,cats);const sample=governor.sample(now);if(sample){qa20.fps(sample.fps);lastReportedFps=sample.fps;const w=screen.clientWidth,h=screen.clientHeight;perf.textContent='FPS đo: '+sample.fps.toFixed(1)+' (thấp nhất '+sample.minObserved.toFixed(1)+') · '+w+'×'+h+' · '+(Math.abs(w/h-9/16)<.004?'9:16':'Sai tỷ lệ')+' · '+renderer.info.render.calls+' draw calls · DPR '+sample.dpr.toFixed(2);if(sample.changed){quality=sample.dpr;renderer.setPixelRatio(quality);resize()}renderer.shadowMap.enabled=quality>=.95}state.clock=(state.clock+dt/(30*60))%1;const hour=Math.floor(state.clock*24),minute=Math.floor(state.clock*1440)%60,night=state.night||hour>=19||hour<6;
 sun.intensity=THREE.MathUtils.lerp(sun.intensity,night?.55:3,dt*2);hemi.intensity=THREE.MathUtils.lerp(hemi.intensity,night?.9:2.35,dt*2);scene.background.set(night?'#3b5667':'#c9e7eb');scene.fog.color.set(night?'#3b5667':'#c9e7eb');
 const clockText=(night?'🌙':'☀️')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'<br>🐱 20 cư dân';if(clockText!==lastClock){document.getElementById('clock').innerHTML=clockText;lastClock=clockText;}
 career20.tick(cats,{hour,weather:events12?.model?.weather||'sun',zones:v12?.model?.data?.unlocks||[],racing:village11?.village?.data?.race?.phase==='running',paused:window.__catVillageOperator20?.paused});
@@ -114,16 +118,16 @@ v11Render(now,dt,!!window.__catVillageOperator20?.paused);retentionRender(now,dt
 const village11=mountV11({scene,world,camera,screen,cats,announce,burst,username:who,baselineState:state});
 v11Render=village11.render;v11RaceMove=village11.raceMove;
 const originalHandler=window.handleTikTokEvent;
-const retention=mountRetention({screen,cats,announce,burst,village11,onSceneEvent:e=>sceneEvents?.event(e)});
+const retention=mountRetention({screen,cats,announce,burst,village11,onSceneEvent:e=>{qa20.event(e.type);sceneEvents?.event(e)}});
 sceneEvents=mountSceneEvents({world,cats,retention:retention.model});
 retentionRender=retention.render;retentionModel=retention.model;
 window.handleTikTokEvent=(type,name='Khách',data='')=>{const legacyData=type==='chat'&&data&&typeof data==='object'?data.text:data;originalHandler(type,name,legacyData);village11.handle(type,name,data);retention.action(type,name,data);v12?.handle(type,name,data);events12?.handle(type,name,data);progress12?.interaction(type,name,data)};
 v12=mountVillage12({world,cats,screen,camera,renderer,announce,burst,username:who});
 window.__catVillage12=v12.model;
-events12=mountEvents12({world,screen,cats,announce,burst,username:who,onEvent:e=>progress12?.external(e)});
+events12=mountEvents12({world,screen,cats,announce,burst,username:who,onEvent:e=>{qa20.event(e.type);progress12?.external(e)}});
 progress12=mountProgress12({world,cats,screen,announce,burst,username:who,onLevelUp:e=>{const thresholds={2:250,4:600,6:1000};const target=thresholds[e.level];if(target&&v12?.model){const delta=target-v12.model.data.progress;if(delta>0)v12.model.contribute(e.by,delta)}}});
 const originalVillageEffect=village11.village.onEffect;
-village11.village.onEffect=e=>{originalVillageEffect(e);progress12?.highlight(e.type,e)};
+village11.village.onEffect=e=>{qa20.event(e.type);originalVillageEffect(e);progress12?.highlight(e.type,e)};
 window.__catVillageEvents12=events12.model;
 window.__catVillageProgress12=progress12.model;
 window.__catVillage11=village11.village;
@@ -132,6 +136,7 @@ window.__catVillage11=village11.village;
 // Read-only QA: inspect the exact 20 resident profiles, independent from gifts/TikTok.
 window.catVillageCatRoster=CAT_ROSTER;
 catReview=mountCatReview({cats,getKitten:()=>v12?.kittenRig,camera});
-window.__catVillageOperator20=mountOperator20({screen,storage:localStorage,getModels:()=>({retention:retention.model,village:village11.village,events:events12?.model,careers:career20})});
+window.__catVillageOperator20=mountOperator20({screen,storage:localStorage,getModels:()=>({retention:retention.model,village:village11.village,events:events12?.model,careers:career20}),getQAReport:()=>qa20.report({renderer:navigator.userAgent,resolution:screen.clientWidth+'x'+screen.clientHeight,dpr:quality})});
+window.__catVillageQA20=qa20;
 const releaseParams=new URLSearchParams(location.search);
 if(releaseParams.get('overlay')==='1'&&releaseParams.get('autolive')==='1')liveButton.click();
