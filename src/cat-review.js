@@ -10,6 +10,9 @@ export function mountCatReview({cats,getKitten,camera}){
  CAT_ROSTER.forEach((cat,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+cat.name+' — '+cat.breed;select.appendChild(opt)});
  const kittenOption=document.createElement('option');kittenOption.value='20';kittenOption.textContent='21. Mèo con — Orange-White Kitten';select.appendChild(kittenOption);
  section.appendChild(select);
+ const soloLabel=document.createElement('label');soloLabel.className='cat-qa-solo';
+ const solo=document.createElement('input');solo.type='checkbox';solo.checked=false;soloLabel.appendChild(solo);
+ soloLabel.appendChild(document.createTextNode(' Chỉ hiện mèo đang xem (chế độ kiểm tra)'));section.appendChild(soloLabel);
  const data=document.createElement('p');data.className='cat-qa-description';section.appendChild(data);
  const poseTitle=document.createElement('p');poseTitle.textContent='Hoạt ảnh';section.appendChild(poseTitle);
  const poses=document.createElement('div');poses.className='cat-qa-buttons';section.appendChild(poses);
@@ -23,9 +26,12 @@ export function mountCatReview({cats,getKitten,camera}){
  for(const pose of CAT_ACTIONS){const b=document.createElement('button');b.textContent=labels[pose];b.onclick=()=>{target()?.play(pose,4300);until=performance.now()+12000};poses.appendChild(b)}
  const moodLabel=document.createElement('p');moodLabel.textContent='Biểu cảm';section.appendChild(moodLabel);
  for(const mood of CAT_MOODS){const b=document.createElement('button');b.textContent=moodNames[mood];b.onclick=()=>{target()?.react(mood,4500);until=performance.now()+12000};moods.appendChild(b)}
- const overview=document.createElement('button');overview.textContent='↩ Trở lại toàn cảnh';overview.onclick=()=>{until=0};section.appendChild(overview);
+ function restoreAll(){for(const cat of cats)cat.group.visible=true;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=true}
+ solo.onchange=()=>{if(!solo.checked)restoreAll()};
+ const overview=document.createElement('button');overview.textContent='↩ Trở lại toàn cảnh';overview.onclick=()=>{until=0;restoreAll()};section.appendChild(overview);
  panel.appendChild(section);showInfo();until=0;
- return {render(now){if(now>=until)return;const id=Number(select.value);
+ return {render(now){if(now>=until){restoreAll();return}const id=Number(select.value);
+  if(solo.checked){for(let i=0;i<cats.length;i++)cats[i].group.visible=i===id;const k=getKitten();if(k?.root?.parent)k.root.parent.visible=id===20}
   const pos=id===20?getKitten()?.root?.parent?.position:cats[id]?.group?.position;
   if(!pos)return;camera.position.set(pos.x+9,13,pos.z+12);camera.lookAt(pos.x,.54,pos.z);camera.zoom=2.45;camera.updateProjectionMatrix();
  }};
