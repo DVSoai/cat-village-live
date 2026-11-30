@@ -16,7 +16,7 @@ test('five-minute virtual gameplay simulation preserves all 20 named residents a
  const progress=new Progress12({...options});
  for(let second=0;second<=300;second++){
   if(second%15===0){const name='Khách'+second;keep.action('chat',name,'!an');v11.event('chat',name,'!an');v12.event('chat',name,'!an');progress.activity('chat',name)}
-  if(second%30===0){keep.action('like','Khách0',100);v11.event('like','Khách0',100);v12.event('like','Khách0',100);progress.activity('like','Khách0',100)}
+  if(second%30===0){keep.action('like','Khách0',1000);v11.event('like','Khách0',1000);v12.event('like','Khách0',1000);progress.activity('like','Khách0',1000)}
   keep.tick();v11.tick();games.tick();now+=1000;
  }
  assert.equal(keep.snapshot().microIn<=90000,true);
