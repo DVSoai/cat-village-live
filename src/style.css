@@ -70,3 +70,13 @@
 .p12-banner{position:absolute;z-index:23;top:38%;left:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;max-width:90%;min-width:55%;padding:14px;border:2px solid #f9d993;border-radius:13px;background:#324a38e8;text-align:center;color:#fffae5;font-size:15px;font-weight:900;text-shadow:0 2px 4px #0009;pointer-events:none;transition:opacity .24s,transform .24s}.p12-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .p12-viral{position:absolute;z-index:16;top:70%;left:5%;right:5%;padding:10px 8px;text-align:center;font-size:13px;font-weight:900;background:#352c3bdc;border:2px solid #efcc9b;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}.p12-viral.show{opacity:1}
 @container(max-width:380px){.p12-banner{font-size:11px;padding:8px}.p12-viral{top:72%;font-size:10px;padding:5px}}
+
+
+/* Cat art-direction review (operator panel only; NEVER in 9:16 stream overlay) */
+.cat-qa-panel{margin-top:15px;padding-top:12px;border-top:1px solid #516461}
+.cat-qa-panel summary{font-size:14px;font-weight:900;cursor:pointer;color:#ffe1aa}
+.cat-qa-panel p{font-size:11px;line-height:1.5;margin:9px 0}
+.cat-qa-panel select{width:100%;background:#172d32;color:#fff9ec;border:1px solid #607f73;border-radius:8px;padding:9px;margin:7px 0;font:700 11px Nunito,sans-serif}
+.cat-qa-description{color:#dcf0d2!important}
+.cat-qa-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+.panel .cat-qa-buttons button{font-size:10px;padding:7px 3px;margin:0}
