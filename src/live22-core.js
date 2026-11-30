@@ -22,14 +22,15 @@ export class VillageLive22 {
   this.data={...seed(),...(cached&&typeof cached==='object'?cached:{})};
   this.data.users=Object.assign(Object.create(null),this.data.users||{});
   this.data.wins={cam:Math.max(0,Number(this.data.wins?.cam)||0),xanh:Math.max(0,Number(this.data.wins?.xanh)||0)};
-  this.actors=new Map();this.events=[];this.terrain=new Uint8Array(V22_W*V22_H);
+  this.actors=new Map();this.events=[];this.terrain=new Uint8Array(V22_W*V22_H);this.seedTerrain();
   // Each round has its own clock and state. Gameplay modes remain visible independently.
   this.territory={started:this.now(),end:this.now()+V22_TERRITORY_MS,round:1};
   this.race={started:this.now(),end:this.now()+V22_RACE_MS,round:1,positions:Array(6).fill(0),boosts:Array(6).fill(0),obstacles:[.18,.39,.63,.81],choices:new Map(),winner:0};
   this.boss={started:this.now(),end:this.now()+V22_BOSS_MS,max:400,hp:400,active:true};
   this.quiz={nextAt:this.now()+V22_QUIZ_MS,question:null,until:0,answerTaken:false,index:0};
-  this.turn=0;this.save();
+  this.turn=0;this.bananaUsed=new Set();this.save();
  }
+ seedTerrain(){this.terrain.fill(0);for(let y=0;y<V22_H;y++){this.terrain[y*V22_W]=1;this.terrain[y*V22_W+V22_W-1]=2}}
  save(){try{this.storage?.setItem('catVillageLive22',JSON.stringify(this.data))}catch{}}
  emit(type,p={}){const e={type,...p,at:this.now()};this.events.push(e);if(this.events.length>80)this.events.shift();this.onEffect(e);return e}
  user(name,avatarURL=''){const nameSafe=tidy(name),k=keyOf(nameSafe);let u=this.data.users[k];if(!u){
@@ -39,7 +40,7 @@ export class VillageLive22 {
  kitten(name,avatarURL=''){const u=this.user(name,avatarURL),key=keyOf(name);let actor=this.actors.get(key);if(!actor){
    actor={name:u.name,avatar:u.avatar,x:.08+this.random()*.84,y:.15+this.random()*.68,seed:this.random()*1000,action:'walk',jumpUntil:0,sleepUntil:0,lastSeen:this.now()};this.actors.set(key,actor);
    this.emit('kitten_join',{name:u.name,avatar:u.avatar});
-   if(this.actors.size>240){const old=[...this.actors.entries()].sort((a,b)=>a[1].lastSeen-b[1].lastSeen)[0];if(old)this.actors.delete(old[0])}
+   if(this.actors.size>800){const old=[...this.actors.entries()].sort((a,b)=>a[1].lastSeen-b[1].lastSeen)[0];if(old)this.actors.delete(old[0])}
   }
   actor.lastSeen=this.now();actor.avatar=u.avatar;return actor}
  team(name,want){const u=this.user(name);const team=want==='xanh'?'xanh':'cam';u.team=team;this.emit('team',{name:u.name,team});this.save();return team}
@@ -56,7 +57,7 @@ export class VillageLive22 {
    this.data.lastWinner={type:'territory',name:winner==='cam'?'ĐỘI CAM':winner==='xanh'?'ĐỘI XANH':'HÒA',at:this.now()};
    for(const u of Object.values(this.data.users))if(u.team===winner){u.score+=15;u.wins++}
    this.emit('territory_winner',{winner,cam,xanh});
-   this.territory={started:this.now(),end:this.now()+V22_TERRITORY_MS,round:this.territory.round+1};this.terrain.fill(0);this.save();return winner
+   this.territory={started:this.now(),end:this.now()+V22_TERRITORY_MS,round:this.territory.round+1};this.seedTerrain();this.save();return winner
  }
  selectRace(name,choice){const c=Number(choice);if(!Number.isInteger(c)||c<1||c>6)return false;const u=this.user(name);this.race.choices.set(keyOf(u.name),c);this.emit('race_select',{name:u.name,cat:c});return true}
  boost(name,amount=1){const u=this.user(name),choice=this.race.choices.get(keyOf(u.name));if(!choice)return false;
@@ -75,7 +76,7 @@ export class VillageLive22 {
   for(const [key,choice] of this.race.choices){if(choice===winner){const u=this.data.users[key];if(u){u.score+=35;u.wins++;names.push(u.name)}}}
   this.data.lastWinner={type:'race',name:names[0]||'Mèo số '+winner,at:this.now()};
   this.emit('race_winner',{winner,names,top:this.top(3)});
-  this.race={started:this.now(),end:this.now()+V22_RACE_MS,round:this.race.round+1,positions:Array(6).fill(0),boosts:Array(6).fill(0),obstacles:[.18,.39,.63,.81],choices:new Map(),winner:0};this.save();return winner
+  this.race={started:this.now(),end:this.now()+V22_RACE_MS,round:this.race.round+1,positions:Array(6).fill(0),boosts:Array(6).fill(0),obstacles:[.18,.39,.63,.81],choices:new Map(),winner:0};this.bananaUsed.clear();this.save();return winner
  }
  damage(name,amount=10){if(!this.boss.active)return 0;const n=Math.floor(bounded(amount,1,100));this.boss.hp=Math.max(0,this.boss.hp-n);const u=this.user(name);u.score+=Math.max(1,Math.floor(n/3));this.emit('boss_hit',{name:u.name,damage:n,hp:this.boss.hp});
   if(!this.boss.hp){this.boss.active=false;this.data.raidsWon++;this.data.lastWinner={type:'boss',name:u.name,at:this.now()};
@@ -93,7 +94,7 @@ export class VillageLive22 {
   if(lower==='!cam'||lower==='!xanh')this.team(name,lower.slice(1));
   const choice=lower.match(/^!chon\s+([1-6])$/);if(choice)this.selectRace(name,Number(choice[1]));
   if(lower==='!danh')this.damage(name,12);
-  if(lower==='!banana')this.banana(name); // free banana: once per race via the UI gate
+  if(lower==='!banana'&&!this.bananaUsed.has(keyOf(name))){this.bananaUsed.add(keyOf(name));this.banana(name)} // one free obstacle per user/round
   this.answer(name,message);
  }
  interact(type,name,data={}){
@@ -121,5 +122,5 @@ export class VillageLive22 {
   for(const [id,actor] of this.actors)if(n-actor.lastSeen>15*60*1000)this.actors.delete(id);
  }
  top(n=3){return Object.values(this.data.users).sort((a,b)=>b.score-a.score).slice(0,n).map(x=>({name:x.name,score:x.score,wins:x.wins,avatar:x.avatar}))}
- snapshot(){return {time:this.now(),territory:{...this.territory,...this.territoryScore(),grid:this.terrain},race:{end:this.race.end,positions:[...this.race.positions],boosts:[...this.race.boosts],obstacles:this.race.obstacles,choices:this.race.choices.size},boss:{...this.boss},quiz:{...this.quiz},top:this.top(3),actors:this.actors.size,wins:{...this.data.wins},raidsWon:this.data.raidsWon,latest:this.data.lastWinner}}
+ snapshot(){return {time:this.now(),territory:{...this.territory,...this.territoryScore(),grid:this.terrain},race:{end:this.race.end,positions:[...this.race.positions],boosts:[...this.race.boosts],obstacles:this.race.obstacles,choices:this.race.choices.size,choiceNames:Array.from({length:6},(_,i)=>[...this.race.choices].filter(([,number])=>number===i+1).map(([key])=>this.data.users[key]?.name).filter(Boolean).slice(0,2))},boss:{...this.boss},quiz:{...this.quiz},top:this.top(3),actors:this.actors.size,wins:{...this.data.wins},raidsWon:this.data.raidsWon,latest:this.data.lastWinner}}
 }
