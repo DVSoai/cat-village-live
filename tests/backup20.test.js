@@ -29,6 +29,6 @@ test('daily reset only changes daily counters, not collection or user points',()
  assert.equal(x.daily.chats,0);assert.equal(x.daily.likes,0);assert.equal(x.visitors.Lan.points,200);assert.equal(x.milestone,6);
 });
 test('all save keys expected, no TikTok tokens or PII fields',()=>{
- assert.equal(GAME_SAVE_KEYS.length,6);
+ assert.equal(GAME_SAVE_KEYS.length,7);
  assert.ok(GAME_SAVE_KEYS.every(k=>k.startsWith('catVillage')));
 });
