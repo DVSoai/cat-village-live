@@ -9,3 +9,18 @@ test('flower competition records picks',()=>{const s=setup(),e=s.make();e.startM
 test('chest cadence ten minutes and save count',()=>{const s=setup(),e=s.make();s.shift(CHEST_CYCLE_MS);e.tick();assert.equal(e.data.chests,1);assert.ok(e.chestPrize);assert.equal(s.make().data.chests,1)});
 test('mid-autumn event visible for 75s',()=>{const s=setup(),e=s.make();e.command('Lan','!trungthu');assert.equal(e.snapshot().festivalActive,true);s.shift(75001);assert.equal(e.snapshot().festivalActive,false)});
 test('weather cycle rain -> rainbow -> sun and mist',()=>{const s=setup(),e=s.make();e.setWeather('rain');s.shift(240000);e.tick();assert.equal(e.weather,'rainbow');s.shift(240000);e.tick();assert.equal(e.weather,'sun')});
+
+test('V2.1 avoids launching visual mini-game during an active community boss',()=>{
+ let time=200000,busy=true,started=[];
+ const model=new Events12({now:()=>time,canStart:()=>!busy,onEffect:e=>started.push(e)});
+ time+=MINI_CYCLE_MS;model.tick();assert.equal(model.snapshot().mini,null);
+ busy=false;time+=10000;model.tick();assert.equal(model.snapshot().mini.kind,'boat');
+ assert.equal(started.filter(e=>e.type==='mini_start').length,1);
+});
+test('V2.1 cooking round starts every fourth cycle and recognizes !nau',()=>{
+ const h=setup(),model=h.make();
+ for(const game of ['boat','fishing','flowers']){model.startMini(game);model.finishMini()}
+ model.startMini();assert.equal(model.active.kind,'cooking');
+ model.command('Lan','!nau');assert.ok(model.active.entrants.get('Lan')>=1);
+ assert.equal(model.finishMini().winner,'Lan');
+});
