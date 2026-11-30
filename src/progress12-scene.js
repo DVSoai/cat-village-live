@@ -27,6 +27,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username,onLev
  for(const [i,d] of model.data.decor.entries())decorWorld(world,d,i);
  function popup(message){banner.textContent=message;bannerUntil=performance.now()+4200;banner.classList.add('show');announce(message)}
  function viral(message){caption.textContent=message;clipText=message;clipUntil=performance.now()+15000;caption.classList.add('show');audio.sfx('bell')}
+ const assets=document.createElement('p');assets.id='p12-assets';assets.className='p12-assets';section.appendChild(assets);
  const shops=section.querySelector('#p12-decor');for(const d of DECOR){const b=document.createElement('button');b.textContent=d.icon+' '+d.name+' ('+d.price+'đ)';b.onclick=()=>{if(!model.buy(d.id,username()))popup('⏳ Chưa đủ điểm làng để mua '+d.name)};shops.appendChild(b)}
  section.querySelector('#p12-sound').onclick=async()=>{const on=await audio.toggle();section.querySelector('#p12-sound').textContent=on?'🔊 Tắt âm thanh':'🔇 Bật nhạc + SFX';if(on)audio.sfx('bell')};
  section.querySelector('#p12-photo').onclick=()=>document.querySelector('#v12-photo-save')?.click();
@@ -34,7 +35,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username,onLev
  const lists=[['flower',FLOWERS,'🌸'],['fish',FISH,'🐟'],['dish',DISHES,'🍰']];
  const counters={flower:0,fish:0,dish:0};
  function renderCollections(){collage.replaceChildren();for(const [category,items,icon] of lists){const details=document.createElement('details');const summary=document.createElement('summary');const found=model.data.collections[category];summary.textContent=icon+' '+found.length+'/'+items.length;details.appendChild(summary);const grid=document.createElement('div');grid.className='p12-grid';for(let i=0;i<items.length;i++){const entry=document.createElement('span');entry.textContent=found.includes(i)?icon+' '+items[i]:'🔒 ?';entry.className=found.includes(i)?'unlocked':'';grid.appendChild(entry)}details.appendChild(grid);collage.appendChild(details)}}
- let lastUi=0;
+ let lastUi=0,lastCollectionSignature='';
  function interaction(type,name,payload){
   const text=typeof payload==='string'?payload:payload?.text||'';
   if(type==='chat'){model.activity('chat',name,1);if(/^!an\b/i.test(text))model.activity('cook',name)}
@@ -65,7 +66,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username,onLev
    f.face.rotation.z=low?-.1:Math.sin(t*.001+f.i)*.025;
   }
   if(t>bannerUntil)banner.classList.remove('show');if(t>clipUntil)caption.classList.remove('show');
-  if(t-lastUi>700){lastUi=t;const snapshot=model.snapshot();section.querySelector('#p12-level').textContent='🏡 Lv '+snapshot.level+'/10 · XP '+snapshot.xp+(snapshot.nextLevel?' / '+snapshot.nextLevel:' MAX')+' · 🪙 '+snapshot.coins+' điểm làng';section.querySelector('#p12-levelbar').style.width=snapshot.nextLevel?Math.min(100,snapshot.xp/snapshot.nextLevel*100)+'%':'100%';section.querySelector('#p12-stats').textContent='🌾 '+snapshot.harvest+'/100 · 🐟 '+snapshot.fish+'/50 · 🌸 '+snapshot.flowers+'/200';section.querySelector('#p12-achievements').textContent='🏅 Thành tựu '+snapshot.achievements.length+'/3 · Đồ trang trí '+snapshot.decor.length;renderCollections()}
+  if(t-lastUi>700){lastUi=t;const snapshot=model.snapshot();section.querySelector('#p12-level').textContent='🏡 Lv '+snapshot.level+'/10 · XP '+snapshot.xp+(snapshot.nextLevel?' / '+snapshot.nextLevel:' MAX')+' · 🪙 '+snapshot.coins+' điểm làng';section.querySelector('#p12-levelbar').style.width=snapshot.nextLevel?Math.min(100,snapshot.xp/snapshot.nextLevel*100)+'%':'100%';section.querySelector('#p12-stats').textContent='🌾 '+snapshot.harvest+'/100 · 🐟 '+snapshot.fish+'/50 · 🌸 '+snapshot.flowers+'/200';section.querySelector('#p12-achievements').textContent='🏅 Thành tựu '+snapshot.achievements.length+'/3 · Đồ trang trí '+snapshot.decor.length;const signature=Object.values(snapshot.collections).map(x=>x.length).join('/');if(signature!==lastCollectionSignature){lastCollectionSignature=signature;renderCollections()}assets.textContent='🏷️ Trang trí: '+(snapshot.decor.map(x=>x.name+' — '+sanitize(x.by)).join(' · ')||'chưa có')}
  }
  return {model,audio,interaction,external,highlight,render};
 }
