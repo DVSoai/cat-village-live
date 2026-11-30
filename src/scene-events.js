@@ -25,18 +25,18 @@ export function mountSceneEvents({world,cats,retention}){
   const rod=new THREE.Group();world.add(rod);const stick=make(new THREE.CylinderGeometry(.035,.055,1.25,6),wood,rod);stick.rotation.z=.43;stick.position.set(.1,.62,.22);
   const line=make(new THREE.CylinderGeometry(.008,.008,.85,4),water,rod);line.position.set(.45,.83,.24);
   const bobber=make(shared.drop,pink,rod);bobber.position.set(.45,.4,.24);
-  jobs.push(t=>{const c=cats[4];if(!c)return;rod.position.set(c.group.position.x,.1,c.group.position.z);rod.rotation.y=c.group.rotation.y;rod.rotation.z=Math.sin(t*.002)*.08;bobber.position.y=.4+Math.sin(t*.006)*.045});
+  jobs.push(t=>{const c=cats[1];if(!c)return;rod.position.set(c.group.position.x,.1,c.group.position.z);rod.rotation.y=c.group.rotation.y;rod.rotation.z=Math.sin(t*.002)*.08;bobber.position.y=.4+Math.sin(t*.006)*.045});
  }
  function kitchenJob(){
   const cook=new THREE.Group();world.add(cook);const pan=make(new THREE.CylinderGeometry(.4,.38,.12,10),standard('#4c5655'),cook);pan.position.y=.23;
   const fish=make(shared.fish,gold,cook);fish.position.set(0,.36,0);fish.scale.set(1.3,.32,.6);
-  jobs.push(t=>{const c=cats[7];if(!c)return;cook.position.set(c.group.position.x,.08,c.group.position.z+.37);fish.rotation.y=t*.002;fish.position.y=.36+Math.abs(Math.sin(t*.005))*.16});
+  jobs.push(t=>{const c=cats[2];if(!c)return;cook.position.set(c.group.position.x,.08,c.group.position.z+.37);fish.rotation.y=t*.002;fish.position.y=.36+Math.abs(Math.sin(t*.005))*.16});
  }
  function buildJob(){
   const g=new THREE.Group();world.add(g);
   const timber=make(shared.crate,wood,g);timber.position.y=.17;
   const hammer=make(new THREE.BoxGeometry(.12,.5,.1),standard('#666c70'),g);hammer.position.set(.35,.48,0);
-  jobs.push(t=>{const c=cats[16];if(!c)return;g.position.set(c.group.position.x,.07,c.group.position.z+.3);hammer.rotation.z=-.5+Math.abs(Math.sin(t*.007))*1.2});
+  jobs.push(t=>{const c=cats[8];if(!c)return;g.position.set(c.group.position.x,.07,c.group.position.z+.3);hammer.rotation.z=-.5+Math.abs(Math.sin(t*.007))*1.2});
  }
  farmJob();fishJob();kitchenJob();buildJob();
  const body=make(new THREE.SphereGeometry(.38,9,7),foxMat);body.visible=false;body.scale.set(1.25,.72,.8);
