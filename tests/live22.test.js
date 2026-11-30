@@ -127,3 +127,13 @@ test('reload restores familiar kittens without pretending a fresh viewer joined'
  assert.equal(reloaded.actors.get('lan').avatar,'https://example.com/lan.jpg');
  assert.equal(h.events.filter(e=>e.type==='kitten_join').length,joins);
 });
+
+test('team chat command paints visible 3D-linked territory immediately and raises explicit banner event',()=>{
+ const h=setup(),m=h.make();
+ const before=m.territoryScore();m.interact('chat','Tuan','!xanh');
+ const after=m.territoryScore();
+ assert.equal(m.user('Tuan').team,'xanh');
+ assert.ok(after.xanh>=before.xanh);
+ assert.ok(h.events.some(e=>e.type==='team'&&e.explicit&&e.team==='xanh'));
+ assert.ok(h.events.some(e=>e.type==='paint'&&e.team==='xanh'&&e.index>=0));
+});
