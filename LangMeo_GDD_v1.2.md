@@ -97,3 +97,52 @@ Không tự hứa ghi video trực tiếp nếu browser không có API capture h
 5. **V1.2-D:** nhạc, SFX, biểu cảm và clip viral.
 
 **Definition of done mỗi đợt:** `npm test` và `npm run build` pass, merge/push main, deploy Pages qua CI, xem bằng browser thật 5 phút (ảnh/screen recording), 20 mèo cư dân chính không đổi, mèo phụ có cap, 9:16 không overflow, FPS trung bình ≥30 trên thiết bị thử. Chưa đủ dữ liệu thì chỉ ghi “chưa nghiệm thu”.
+
+
+---
+
+## Phụ lục C — Cat Character Redesign (30/11/2026)
+
+**Quyết định Dev:** Không chọn một trong ba concept A/B/C; áp dụng phong cách chung cho **20 mèo cư dân + một mèo con**. Concept tĩnh chỉ là *art direction*, không thể gắn thẳng PNG vào Three.js thành mô hình và skeleton có thể quay mọi góc. Bản hiện thực dùng **rig 3D thủ tục tối ưu LIVE**: cơ thể bầu dục mềm có ngực, đùi, bốn chân và bàn chân tách biệt, đầu tỷ lệ mèo thật, tai có lòng tai, mắt gồm lòng trắng/iris/đồng tử/đốm sáng, mũi, má, râu, đuôi ba khớp. Lông sử dụng **texture 128×128 sinh bằng canvas** theo màu/hoa văn, vệt lông mảnh + shading StandardMaterial; không dùng từng sợi lông vật lý vì chi phí GPU.
+
+### Bộ 20 cá thể cố định, đúng ID và tên sưu tầm V1.1
+
+| ID | Tên | Loại / Màu lông | Mắt | Nghề / cá tính |
+|---|---|---|---|---|
+| 01 | Mít | Golden Cat, vàng vằn | Xanh lá | Farmer, ấm áp |
+| 02 | Mơ | Gray Tabby, xám sọc | Hổ phách | Fisher, tò mò |
+| 03 | Muối | Orange-White, cam trắng | Vàng mật | Baker, thân thiện |
+| 04 | Ông Râu | White Cat, trắng | Xanh nhạt | Tailor, thanh lịch |
+| 05 | Bông | Black Cat, đen | Xanh lá vàng | Night Watch, thông minh |
+| 06 | Nếp | Calico, tam thể | Vàng | Flower Grower, hoạt bát |
+| 07 | Đốm | Siamese, Xiêm mặt sẫm | Xanh dương | Musician, tỉnh táo |
+| 08 | Gạo | Persian Longhair, lông dài | Xanh xám | Storyteller, điềm tĩnh |
+| 09 | Vừng | Brown Mackerel Tabby, mướp nâu | Xanh vàng | Woodworker, chăm chỉ |
+| 10 | Bơ | Tortoiseshell, đồi mồi | Đồng | Herbalist, mạnh mẽ |
+| 11 | Na | Milk Cat, đen trắng tuxedo | Xanh lá | Milk Bar Helper, tinh nghịch |
+| 12 | Kem | Silver Shaded, ánh bạc | Xanh nhạt | Tea Host, duyên dáng |
+| 13 | Sữa | Cream Tabby, mướp kem | Hổ phách | Cook, hiền lành |
+| 14 | Tiêu | Black Smoke, đen khói | Vàng | Lantern Keeper, bí ẩn |
+| 15 | Mận | White-Ginger, trắng cam | Vàng | Courier, nhanh nhẹn |
+| 16 | Sấu | Blue-Gray British Shorthair, xanh xám | Đồng | Shopkeeper, điềm đạm |
+| 17 | Cốm | Tortie-White, đồi mồi trắng | Hổ phách | Flower Vendor, nhiệt tình |
+| 18 | Tôm | Lynx-Point, vằn điểm | Xanh dương | Librarian, quan sát |
+| 19 | Gừng | Ragdoll-Type, lông dài kem | Xanh dương | Festival Greeter, thân thiện |
+| 20 | Lạc | Dark Classic Tabby, mướp xoáy tối | Ô-liu | Boat Racer, phiêu lưu |
+
+**NPC phụ:** Mèo Con = cam-trắng nhỏ cỡ khoảng 57% mèo trưởng thành, mắt xanh ô-liu, nghề Apprentice; không tăng dân số 20, không cộng kinh tế. Các mèo khách theo chat và Mèo Vàng hiếm là NPC V1.1 riêng, không làm thay đổi 20 ID trên.
+
+### Cử động và biểu cảm
+
+- Các action: `walk`, `run`, `sit`, `lie`, `sleep` (cuộn), `groom` (đưa chân trước lên rửa mặt), `stretch`, `jump` (bật/đáp), `idle`. Chuyển động khớp chân, thân, đầu và đuôi theo thời gian; khi di chuyển tăng nhịp chân, khi nghỉ các hành vi luân phiên. Không dùng animation spritesheet giả chuyển động.
+- Mood: `happy`, `sad`, `hungry`, `tired`, `sleepy`, `surprised`. Mắt nháy, biểu cảm miệng, tai ngả/tiến, đuôi hạ hoặc vẫy, phụ thuộc đói/vui/an toàn và ngày-đêm. Lệnh chat có thể tạo phản ứng ngắn và trở lại trạng thái tự động.
+- Chất liệu: bộ lông procedural cho golden/tabby/calico/tortie/tuxedo/Siamese/point/silver/solid; mỗi mèo phối riêng màu mắt, thân, tai, đuôi, kích thước. Giữ phong cách **semi-realistic cozy** — tỷ lệ mềm và tự nhiên hơn prototype, nhưng không phải lông photorealistic từng sợi trong phim.
+- Giữ `cats[]` 20 phần tử, giữ root `cats[i].group` cho tương tác TikTok, nghề, mèo đua, cửa hàng, album, Top 10, lưu tiến độ. Thay **mesh trẻ em cũ**, không thay dữ liệu game. Hệ thống kitten dùng rig cùng kiểu ở kích thước khác.
+- Trang vận hành ngoài khung LIVE có bảng **Kiểm tra 20 mèo mới + mèo con**: chọn giống, zoom 12 giây, xem 9 tư thế và 6 biểu cảm bằng nút; không đòi người xem LIVE tặng quà. Bảng điều khiển không nằm trong video 9:16.
+
+### Ngân sách và nghiệm thu
+
+- Mesh geometry **dùng chung** giữa các mèo; texture nhỏ không tải ngoài mạng; không tạo mesh mới mỗi frame. Giữ DPI/FPS monitor và cơ chế hạ DPR có sẵn.
+- Test tự động: 20 tên và bộ phối không trùng, số mèo không tăng/giảm, đủ 9 hành động và 6 biểu cảm, 1 kitten nhỏ, không phá root điều khiển; build production phải đạt.
+- Nghiệm thu trình duyệt: chọn lần lượt 21 nhân vật, xem màu/giống/hoa văn/ánh mắt/nghề trên màn hình; thử các tư thế, quay camera, cho mèo đi đua và quay về tự sinh hoạt, ngủ khi đêm; xem LIVE **5 phút thật** ở tỷ lệ 9:16, đo FPS bằng bảng monitor. **Chỉ ghi ≥30 FPS nếu đo được**, không dùng test logic để chứng minh WebGL FPS.
+- Nếu không có GPU/WebGL hỗ trợ trong môi trường kiểm thử, phải báo **chưa nghiệm thu bằng mắt** thay vì khẳng định demo đạt chuẩn hình ảnh.
