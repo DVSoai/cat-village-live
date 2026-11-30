@@ -49,7 +49,7 @@ export class VillageLive22 {
    if(this.actors.size>800){const old=[...this.actors.entries()].sort((a,b)=>a[1].lastSeen-b[1].lastSeen)[0];if(old)this.actors.delete(old[0])}
   }
   actor.lastSeen=this.now();actor.avatar=u.avatar;return actor}
- team(name,want){const u=this.user(name);const team=want==='xanh'?'xanh':'cam';u.team=team;this.emit('team',{name:u.name,team});this.save();return team}
+ team(name,want,explicit=false){const u=this.user(name);const team=want==='xanh'?'xanh':'cam';u.team=team;this.emit('team',{name:u.name,team,explicit});if(explicit)this.paint(team,1,u.name);this.save();return team}
  paint(team,count=1,name='Cả làng'){const id=team==='xanh'?2:1;let changed=0,lastCell=-1;const total=Math.min(168,Math.max(1,Math.floor(count)));
   for(let i=0;i<total;i++){// Starting from a random tile, fall back to first enemy/empty tile so gifts change the visible map.
    let at=randomCell(this.random);if(this.terrain[at]===id){let offset=1;while(offset<this.terrain.length&&this.terrain[(at+offset)%this.terrain.length]===id)offset++;at=(at+offset)%this.terrain.length}
@@ -97,7 +97,7 @@ export class VillageLive22 {
    this.data.lastWinner={type:'quiz',name:u.name,at:this.now()};this.emit('quiz_winner',{name:u.name,answer:q.question.display});this.save();return true
  }
  command(name,text){const message=String(text||'').trim(),lower=message.toLowerCase();
-  if(lower==='!cam'||lower==='!xanh')this.team(name,lower.slice(1));
+  if(lower==='!cam'||lower==='!xanh')this.team(name,lower.slice(1),true);
   const choice=lower.match(/^!chon\s+([1-6])$/);if(choice)this.selectRace(name,Number(choice[1]));
   if(lower==='!danh')this.damage(name,12);
   if(lower==='!banana'&&!this.bananaUsed.has(keyOf(name))){this.bananaUsed.add(keyOf(name));this.banana(name)} // one free obstacle per user/round
