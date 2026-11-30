@@ -81,6 +81,12 @@ export function createCatRig(profile,{kitten=false}={}){
  const body=mesh(bodyPivot,sphere,coat,0,.54,-.07,.39,.37,.65);
  mesh(bodyPivot,sphere,under,0,.39,.3,.28,.24,.32); // soft chest
  mesh(bodyPivot,sphere,coat,0,.72,-.28,.37,.34,.42); // haunch
+ if(spec.fluffy){ // three longhair breeds: small layered fur volumes, not per-strand simulation
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+   const tuft=mesh(bodyPivot,sphere,coat,side*(.18+i*.055),.59-i*.095,.24-i*.085,.12,.18,.12);
+   tuft.rotation.z=side*(.2+i*.13);
+  }
+ }
  const headJoint=new THREE.Group();headJoint.position.set(0,.84,.43);bodyPivot.add(headJoint);
  mesh(headJoint,sphere,coat,0,0,0,.34,kitten?.35:.305,.325);
  const cheeks=[];for(const side of [-1,1]){
