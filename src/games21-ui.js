@@ -6,7 +6,7 @@ const cube=new THREE.BoxGeometry(1,1,1),ball=new THREE.SphereGeometry(1,8,6),rin
 function shape(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
 const sec=ms=>String(Math.ceil(Math.max(0,ms)/1000));
 const clean=s=>String(s??'Khách').replace(/[<>]/g,'').slice(0,28);
-export function mountGames21({world,screen,cats,announce,burst,username,onResult=()=>{},onFocus=()=>{}}){
+export function mountGames21({world,screen,cats,announce,burst,username,onResult=()=>{},onFocus=()=>{},onRequestStart=()=>false}){
  const g=new THREE.Group();world.add(g);
  // A public game-stage hub stays in the village even when no round is active.
  const stage=shape(g,cube,wood,3,.26,2,3,.38,3);
@@ -33,13 +33,17 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
   if(e.type==='spin'){flash('🎡 '+e.name+' nhận '+e.prize+' điểm làng');burst(4,2,'✨',12)}
   if(e.type==='fish_result'&&e.rarity!=='THƯỜNG'){flash('🐟 '+e.name+' câu được cá '+e.rarity+' '+e.size+' cm!');burst(8,8,'🐟',8)}
   if(e.type==='action'&&e.action==='attack'){fox.rotation.y+=.2;burst(-15,4,'💥',4)}
+  if(e.type==='action'&&e.action==='paddle')burst(15,15,'🌊',3);
+  if(e.type==='action'&&e.action==='cook')burst(-4,-10,'🥐',4);
+  if(e.type==='action'&&e.action==='flower')burst(-17,19,'🌸',4);
+  if(e.type==='action'&&e.action==='catch')burst(8,8,'🐟',4);
  }});
  // Notice function defined after model because emitted callbacks are only called later.
  function flash(s){popup.textContent=s;popup.classList.add('show');popupUntil=performance.now()+4500;announce(s)}
  let lastUpdate=0;
  const actor=()=>username()||'Khách';
  const actionExamples={cat_race:['!chon 1','!cuoc 1 10'],boat:['!thuyen 1','!cheo'],fishing:['!cau','!giat'],flowers:['!hoa'],cooking:['!nau'],boss:['!danh']};
- for(const btn of section.querySelectorAll('[data-kind]')){btn.onclick=()=>{const type=btn.dataset.kind;model.start(type,type==='boss'?90000:70000);const demo=actionExamples[type]||[];const tips=section.querySelector('#v21-rules');tips.textContent='Ví dụ: '+demo.join(' rồi ');onFocus(type==='boss'?'farm':type==='boat'?'harbor':type==='fishing'?'pond':type==='flowers'?'hill':type==='cooking'?'kitchen':'plaza')}}
+ for(const btn of section.querySelectorAll('[data-kind]')){btn.onclick=()=>{const type=btn.dataset.kind;if(!onRequestStart(type))model.start(type,type==='boss'?90000:70000);const demo=actionExamples[type]||[];const tips=section.querySelector('#v21-rules');tips.textContent='Ví dụ: '+demo.join(' rồi ');onFocus(type==='boss'?'farm':type==='boat'?'harbor':type==='fishing'?'pond':type==='flowers'?'hill':type==='cooking'?'kitchen':'plaza')}}
  const toolBar=document.createElement('div');toolBar.className='v21-game-buttons';
  for(const [label,cmd] of [['🎡 Quay miễn phí','!quay'],['🎁 Vào rương','!ruong'],['🏆 Bảng điểm','!bang']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.handleTikTokEvent('chat',actor(),cmd);toolBar.appendChild(button)}
  section.appendChild(toolBar);
