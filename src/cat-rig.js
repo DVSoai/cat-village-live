@@ -131,8 +131,9 @@ export function createCatRig(profile,{kitten=false}={}){
    if(now>=specialUntil){const slot=Math.floor((now/1000+spec.size*23)/9);action=moving?(fast?'run':'walk'):night?'sleep':slot%7===0?'groom':slot%7===2?'stretch':slot%7===4?'sit':slot%7===6?'lie':'idle'}
    const walk=action==='walk'||action==='run',speed=action==='run'?14:9,t=now*.001;
    const legSwing=walk?Math.sin(t*speed):0;
-   for(const leg of legs){leg.pivot.rotation.x=walk?legSwing*(leg.front?1:-1)*leg.side*(action==='run'?.68:.4):0;
-    leg.pivot.rotation.z=action==='groom'&&leg.front&&leg.side===1?Math.sin(t*7)*.28:0}
+   for(const leg of legs){leg.pivot.rotation.x=walk?legSwing*(leg.front?1:-1)*leg.side*(action==='run'?.68:.4):action==='groom'&&leg.front&&leg.side===1?Math.PI*.78+Math.sin(t*7)*.13:action==='stretch'&&leg.front?-.7:0;
+    leg.pivot.rotation.z=action==='groom'&&leg.front&&leg.side===1?Math.sin(t*7)*.12:0;
+    leg.pivot.scale.y=action==='sleep'||action==='lie'?.55:action==='sit'&&!leg.front?.66:1;}
    bodyPivot.rotation.x=action==='stretch'?.11:action==='lie'||action==='sleep'?-.08:0;
    bodyPivot.scale.y=action==='sit'?.82:action==='lie'?.57:action==='sleep'?.48:action==='stretch'?.73:1;
    silhouette.position.y=action==='jump'?Math.abs(Math.sin(t*4))*.34:walk?Math.abs(Math.sin(t*speed*2))*.018:0;
