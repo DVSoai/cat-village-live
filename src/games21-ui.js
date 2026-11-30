@@ -22,7 +22,7 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
  const board=document.createElement('div');board.className='v21-game-hud';screen.appendChild(board);
  const popup=document.createElement('div');popup.className='v21-game-popup';screen.appendChild(popup);let popupUntil=0;
  const panel=document.querySelector('.panel'),section=document.createElement('section');section.className='v21-games-panel';
- section.innerHTML='<h3>🎮 V2.1 — Chơi thật bằng chat</h3><p>Mọi điểm trong mục này là điểm làng miễn phí, không mua bằng tiền/coins và không quy đổi ra tiền/quà.</p><div id="v21-rules"></div><div id="v21-current"></div><div class="v21-game-buttons"><button data-kind="cat_race">🏁 Test đua mèo</button><button data-kind="boat">⛵ Test đua thuyền</button><button data-kind="fishing">🎣 Test câu cá</button><button data-kind="flowers">🌼 Test hái hoa</button><button data-kind="cooking">🥐 Test nấu ăn</button><button data-kind="boss">🦊 Test boss cáo</button></div><p>💬 <b>!chon 1–6, !cuoc 1 10, !thuyen 1–4, !cheo, !cau, !giat, !hoa, !nau, !danh, !ruong, !quay, !bang</b></p><div id="v21-leaders"></div><p id="v21-wallet"></p><p id="v21-summary"></p>';
+ section.innerHTML='<h3>🎮 V2.1 — Chơi thật bằng chat</h3><p>Mọi điểm trong mục này là điểm làng miễn phí, không mua bằng tiền/coins và không quy đổi ra tiền/quà.</p><div id="v21-rules"></div><div id="v21-current"></div><div id="v21-wagers"></div><div class="v21-game-buttons"><button data-kind="cat_race">🏁 Test đua mèo</button><button data-kind="boat">⛵ Test đua thuyền</button><button data-kind="fishing">🎣 Test câu cá</button><button data-kind="flowers">🌼 Test hái hoa</button><button data-kind="cooking">🥐 Test nấu ăn</button><button data-kind="boss">🦊 Test boss cáo</button></div><p>💬 <b>!chon 1–6, !cuoc 1 10, !thuyen 1–4, !cheo, !cau, !giat, !hoa, !nau, !danh, !ruong, !quay, !bang</b></p><div id="v21-leaders"></div><p id="v21-wallet"></p><p id="v21-summary"></p>';
  panel.appendChild(section);
  const pending=[],preselections=new Map();
  const model=new VillageGames21({storage:localStorage,onEvent:e=>{
@@ -72,6 +72,10 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
     if(round.leader.length){const podium=document.createElement('div');podium.className='v21-leaders-line';podium.textContent='🏅 '+round.leader.slice(0,3).map((p,i)=>(i+1)+'. '+clean(p.name).slice(0,12)+' '+p.score).join(' · ');board.appendChild(podium)}}
    section.querySelector('#v21-rules').textContent=round?'📖 LUẬT: '+round.rules:'📖 Chờ trận mới hoặc bấm thử một trò bên dưới.';
    section.querySelector('#v21-current').textContent=round?'⏳ '+sec(round.timeLeft)+' giây · '+round.players+' người chơi':'🌿 Không có vòng thi — làng vẫn hoạt động tự động';
+   const wagerBoard=section.querySelector('#v21-wagers');
+   if(round?.type==='cat_race'){const bettors=[...model.round.participants.values()].filter(p=>p.stake>0);const sums=[1,2,3,4,5,6].map(id=>'🐱'+id+': '+bettors.filter(p=>p.choice===id).reduce((n,p)=>n+p.stake,0)+'đ');
+    wagerBoard.textContent='🎯 BẢNG DỰ ĐOÁN (điểm làng miễn phí) · '+sums.join(' | ')+(bettors.length?' · '+bettors.slice(0,5).map(p=>p.name+' → #'+p.choice+' ('+p.stake+'đ)').join(' · '):' · Chưa ai dự đoán');
+   }else wagerBoard.textContent='';
    const top=section.querySelector('#v21-leaders');top.replaceChildren();const h=document.createElement('strong');h.textContent='🏆 TOP 10 ĐIỂM LÀNG';top.appendChild(h);
    const list=document.createElement('ol');for(const u of snap.top){const li=document.createElement('li');li.textContent=clean(u.name)+' — '+u.points+'đ · '+u.wins+' thắng';list.appendChild(li)}top.appendChild(list);
    const u=model.user(actor());section.querySelector('#v21-wallet').textContent='🪙 '+u.name+': '+u.wallet+' điểm dự đoán miễn phí · '+u.points+' điểm thành tích';
