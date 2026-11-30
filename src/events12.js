@@ -20,9 +20,9 @@ export class Events12 {
  }
  save(){try{this.storage?.setItem('catVillageEvents12',JSON.stringify(this.data))}catch{}}
  emit(type,payload={}){this.onEffect({type,...payload})}
- startMini(kind=MINI_GAMES[this.nextType%3]){
+ startMini(kind=MINI_GAMES[this.nextType%MINI_GAMES.length]){
   if(!MINI_GAMES.includes(kind))return false;
-  this.nextType=(MINI_GAMES.indexOf(kind)+1)%3;
+  this.nextType=(MINI_GAMES.indexOf(kind)+1)%MINI_GAMES.length;
   this.active={kind,started:this.now(),until:this.now()+MINI_DURATION_MS,entrants:new Map(),fishers:new Map(),flowerCount:0};
   this.nextMini=this.now()+MINI_CYCLE_MS;
   this.emit('mini_start',{kind,until:this.active.until});return true
