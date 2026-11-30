@@ -87,3 +87,7 @@
 .layout{align-items:flex-start}
 .screen{position:sticky;top:12px}
 @media(max-width:850px){.screen{position:relative;top:auto}}
+
+
+.cat-qa-solo{display:flex;align-items:center;gap:7px;font-size:11px;color:#f4e9cd;margin:5px 0 9px;cursor:pointer}
+.cat-qa-solo input{width:15px;height:15px;margin:0;accent-color:#9fce8c;padding:0;flex:none}
