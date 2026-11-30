@@ -1,6 +1,7 @@
 // V2.2 LIVE-first display. The entire playing field lives INSIDE the 9:16 canvas.
 // Uses one small Canvas2D draw surface instead of dozens of DOM/game meshes per viewer.
 import {VillageLive22,V22_W,V22_H,V22_TERRITORY_MS,V22_RACE_MS,V22_BOSS_MS} from './live22-core.js';
+import {readLiveWarView,writeLiveWarView,compactLiveWarStats} from './live22-view.js';
 const safe=s=>String(s??'Khách').replace(/[<>\x00-\x1f\x7f]/g,'').slice(0,26);
 const ss=time=>{const s=Math.max(0,Math.ceil(time/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const avatars=new Map();
@@ -93,8 +94,17 @@ function draw(ctx,snapshot,models,t,hideNames=false,fx={}){
 }
 export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storage=localStorage,getOperator=()=>null}){
  screen.classList.add('v22-active');const root=document.createElement('div');root.className='v22-layer';root.setAttribute('aria-label','V2.2 — Sân chơi LIVE với đất đội Cam Xanh, đua mèo, boss cáo và mèo con người xem');screen.appendChild(root);
- root.innerHTML='<div class="v22-top"><div class="v22-brand">🐱 LÀNG MÈO · LIVE WAR</div><div class="v22-boss"><span id="v22-boss-title">🦊 BOSS CÁO · !danh</span><span id="v22-boss-count">400/400 HP</span><div class="v22-hp"><i id="v22-hp-fill"></i></div></div><div class="v22-timers"><b id="v22-territory-time">🟠🔵 02:00</b><b id="v22-race-time">🏁 02:00</b><b id="v22-boss-time">🦊 05:00</b></div></div><div class="v22-center"><canvas id="v22-stage" width="600" height="640" aria-label="Bản đồ đất hai màu, sáu làn đua mèo và mèo con có tên cùng avatar người xem"></canvas><div class="v22-rule"><strong>🟠 !cam · 🔵 !xanh · !chon 1–6 · !danh</strong><span>💬 Chat chiếm đất · ❤️ Tim giúp mèo nhảy · 🎁 Quà tăng tốc</span></div></div><div class="v22-chatbar"><div id="v22-miu" class="v22-miu">🎙️ Miu: Chào mừng! Gõ gì cũng có mèo của bạn 🐾</div><div id="v22-quiz" class="v22-quiz">🧠 Miu đố vui 5 phút/lần · trả lời bằng chat để nhận điểm</div><div class="v22-top3" id="v22-top3">🏆 TOP 3 · Đang chờ người chơi</div></div><div id="v22-toast" class="v22-toast" aria-live="polite"></div>';
+ root.innerHTML='<div class="v22-toolbar"><div class="v22-compact"><button type="button" class="v22-compact-open" id="v22-compact-open" title="Mở toàn bộ LIVE WAR" aria-label="Mở rộng bảng LIVE WAR" aria-expanded="false">🎮 LIVE WAR <span aria-hidden="true">▣</span></button><span id="v22-compact-hp">🦊 400/400 HP</span><span id="v22-compact-race">🏁 02:00</span><span id="v22-compact-teams">🟠 14 · 🔵 14</span><span id="v22-compact-top">🏆 Chưa có người chơi</span><button type="button" id="v22-compact-hide" title="Ẩn thanh LIVE WAR" aria-label="Ẩn hoàn toàn LIVE WAR">×</button></div><div class="v22-expanded-actions"><span>🎮 LIVE WAR</span><button type="button" id="v22-minimize" aria-label="Thu gọn bảng LIVE WAR" title="Thu gọn">▁ Thu gọn</button><button type="button" id="v22-hide" aria-label="Đóng bảng LIVE WAR" title="Đóng bảng LIVE WAR">×</button></div><button type="button" id="v22-reopen" class="v22-reopen" aria-label="Mở lại bảng LIVE WAR">🎮 LIVE WAR</button></div><div class="v22-top"><div class="v22-brand">🐱 LÀNG MÈO · LIVE WAR</div><div class="v22-boss"><span id="v22-boss-title">🦊 BOSS CÁO · !danh</span><span id="v22-boss-count">400/400 HP</span><div class="v22-hp"><i id="v22-hp-fill"></i></div></div><div class="v22-timers"><b id="v22-territory-time">🟠🔵 02:00</b><b id="v22-race-time">🏁 02:00</b><b id="v22-boss-time">🦊 05:00</b></div></div><div class="v22-center"><canvas id="v22-stage" width="600" height="640" aria-label="Bản đồ đất hai màu, sáu làn đua mèo và mèo con có tên cùng avatar người xem"></canvas><div class="v22-rule"><strong>🟠 !cam · 🔵 !xanh · !chon 1–6 · !danh</strong><span>💬 Chat chiếm đất · ❤️ Tim giúp mèo nhảy · 🎁 Quà tăng tốc</span></div></div><div class="v22-chatbar"><div id="v22-miu" class="v22-miu">🎙️ Miu: Chào mừng! Gõ gì cũng có mèo của bạn 🐾</div><div id="v22-quiz" class="v22-quiz">🧠 Miu đố vui 5 phút/lần · trả lời bằng chat để nhận điểm</div><div class="v22-top3" id="v22-top3">🏆 TOP 3 · Đang chờ người chơi</div></div><div id="v22-toast" class="v22-toast" aria-live="polite"></div>';
  const model=new VillageLive22({storage,onEffect:e=>notifyEvent(e)});
+ let view=readLiveWarView(storage);
+ const expandButton=root.querySelector('#v22-compact-open');
+ function setView(next){view=writeLiveWarView(storage,next);root.dataset.view=view;expandButton.setAttribute('aria-expanded',String(view==='expanded'));root.setAttribute('aria-label','LIVE WAR — '+(view==='hidden'?'đã ẩn':view==='compact'?'thu gọn':'đang mở rộng'));}
+ root.querySelector('#v22-compact-open').onclick=()=>setView('expanded');
+ root.querySelector('#v22-compact-hide').onclick=()=>setView('hidden');
+ root.querySelector('#v22-minimize').onclick=()=>setView('compact');
+ root.querySelector('#v22-hide').onclick=()=>setView('hidden');
+ root.querySelector('#v22-reopen').onclick=()=>setView('expanded');
+ setView(view);
  const stage=root.querySelector('#v22-stage'),ctx=stage.getContext('2d',{alpha:true});
  const toast=root.querySelector('#v22-toast'),miu=root.querySelector('#v22-miu');
  let toastUntil=0,lastHud=0,lastCanvas=0,lastSpeechAt=0,quizIndex=0,mode='all',lastMark=0;const fx={paint:null,boss:null};
@@ -146,6 +156,11 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
   if(!getOperator()?.paused)model.tick(Math.min(120,Math.max(0,elapsed)));
   if(now>toastUntil)toast.classList.remove('show');
   if(now-lastHud>220){lastHud=now;const s=model.snapshot(),hp=s.boss.hp/s.boss.max;
+   const compact=compactLiveWarStats(s,{hideNames:getOperator()?.hideNames});
+   root.querySelector('#v22-compact-hp').textContent='🦊 '+compact.hp+'/'+compact.max+' HP';
+   root.querySelector('#v22-compact-race').textContent='🏁 '+compact.raceTime;
+   root.querySelector('#v22-compact-teams').textContent='🟠 '+compact.cam+' · 🔵 '+compact.xanh;
+   root.querySelector('#v22-compact-top').textContent='🏆 '+compact.leader;
    root.querySelector('#v22-boss-count').textContent=s.boss.hp+'/'+s.boss.max+' HP';
    root.querySelector('#v22-hp-fill').style.width=(hp*100).toFixed(1)+'%';
    root.querySelector('#v22-territory-time').textContent='🟠🔵 '+ss(s.territory.end-s.time);
@@ -155,7 +170,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
    root.querySelector('#v22-quiz').textContent=quiz?('🧠 '+quiz.q+' · '+ss(s.quiz.until-s.time)+(s.quiz.answerTaken?' · ĐÃ CÓ NGƯỜI ĐÚNG':' · TRẢ LỜI NGAY')):'🧠 MIU ĐỐ SAU '+ss(s.quiz.nextAt-s.time)+' · Gõ đáp án miễn phí';
    root.querySelector('#v22-top3').textContent='🏆 TOP 3 · '+(s.top.map((u,i)=>(i+1)+'. '+u.name+' '+u.score+'đ').join('  •  ')||'Bình luận để lên bảng!');
   }
-  if(ctx&&now-lastCanvas>41){lastCanvas=now;draw(ctx,model.snapshot(),model,now,getOperator()?.hideNames,fx)}
+  if(view==='expanded'&&ctx&&now-lastCanvas>41){lastCanvas=now;draw(ctx,model.snapshot(),model,now,getOperator()?.hideNames,fx)}
  }
- return {model,handle,render,root,qa,miuSay};
+ return {model,handle,render,root,qa,miuSay,setView,get view(){return view}};
 }
