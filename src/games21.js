@@ -18,18 +18,18 @@ export class VillageGames21 {
   let saved;try{saved=JSON.parse(storage?.getItem('catVillageGames21')||'null')}catch{}
   this.data={...initial(),...(saved&&typeof saved==='object'?saved:{})};this.data.users=this.data.users&&typeof this.data.users==='object'?this.data.users:{};this.data.matches=Array.isArray(this.data.matches)?this.data.matches.slice(-20):[];
   this.round=null;this.cooldowns=new Map();this.chestEntries=new Set();this.nextSpin=new Map();this.lastDisplay='';this.save();}
- emit(type,data={}){this.onEvent({type,...data})}
+ emit(type,data={}){this.onEvent({...data,type})}
  save(){try{this.storage?.setItem('catVillageGames21',JSON.stringify(this.data))}catch{}}
  user(name){const label=safe(name),key=label.toLowerCase();let u=Object.hasOwn(this.data.users,key)?this.data.users[key]:null;if(!u){u={name:label,wallet:100,points:0,wins:0,fishRare:0,flowers:0,cooked:0,boatWins:0,catWins:0,bossWins:0,spinAt:0,lastActivity:this.now()};this.data.users[key]=u}return u}
  award(name,amount,reason){const user=this.user(name),n=Math.floor(clip(amount,0,500));user.wallet=Math.min(3000,user.wallet+n);user.points+=n;user.lastActivity=this.now();this.emit('reward',{name:user.name,amount:n,reason});this.save();return n}
  start(type,durationMs=70000){if(!GAME_TYPES21.includes(type))return false;if(this.round)this.finish();
   this.round={type,until:this.now()+durationMs,started:this.now(),participants:new Map(),damage:0,target:100};
-  this.emit('round_start',{type,rules:GAME_RULES21[type],until:this.round.until});return true}
+  this.emit('round_start',{kind:type,rules:GAME_RULES21[type],until:this.round.until});return true}
  participant(name){const u=this.user(name);const r=this.round;if(!r)return null;const key=u.name.toLowerCase();let p=r.participants.get(key);if(!p){if(r.participants.size>=limit)return null;p={name:u.name,score:0,choice:0,stake:0,cast:false,fishSize:0,rarity:null,actions:0};r.participants.set(key,p)}return p}
  command(name,text){const user=safe(name),cmd=String(text||'').trim().toLowerCase();if(!cmd.startsWith('!'))return null;
   if(cmd==='!bang'){this.emit('leaderboard',{top:this.top()});return 'leaderboard'}
   if(cmd==='!ruong'){this.chestEntries.add(user);if(this.chestEntries.size>limit)this.chestEntries.delete(this.chestEntries.values().next().value);this.emit('chest_join',{name:user,count:this.chestEntries.size});return 'chest'}
-  if(cmd==='!quay'){const u=this.user(user);if(this.now()-u.spinAt<600000){this.emit('spin_wait',{name:user,ms:600000-(this.now()-u.spinAt)});return 'spin_wait'}u.spinAt=this.now();const prize=[5,10,15,20,40,75][Math.floor(clip(this.random(),0,.9999)*6)];this.award(user,prize,'vòng quay miễn phí');this.emit('spin',{name:user,prize});return 'spin'}
+  if(cmd==='!quay'){const u=this.user(user);if(u.spinAt&&this.now()-u.spinAt<600000){this.emit('spin_wait',{name:user,ms:600000-(this.now()-u.spinAt)});return 'spin_wait'}u.spinAt=this.now();const prize=[5,10,15,20,40,75][Math.floor(clip(this.random(),0,.9999)*6)];this.award(user,prize,'vòng quay miễn phí');this.emit('spin',{name:user,prize});return 'spin'}
   if(!this.round)return null;
   const r=this.round,kind=r.type;const key=user.toLowerCase(),now=this.now(),last=this.cooldowns.get(key)||0;
   if(now-last<650)return 'cooldown';
@@ -55,7 +55,7 @@ export class VillageGames21 {
   else if(r.type==='boss'){const success=r.damage>=r.target;winners=success?players:[];reason=success?'Đuổi cáo thành công!':'Cáo rút lui, chưa đủ lực!';if(success){this.data.totalBosses++;for(const p of winners){this.award(p.name,20+Math.round(p.score/2),'đánh boss');this.user(p.name).bossWins++}}}
   else{const highest=Math.max(0,...players.map(x=>x.score));winners=highest?players.filter(x=>x.score===highest):[];reason=GAME_RULES21[r.type];for(const p of winners)this.award(p.name,45+Math.min(100,p.score),'quán quân '+r.type)}
   const result={type:r.type,winners:winners.map(x=>x.name),reason,participants:players.length,leader:players.sort((a,b)=>b.score-a.score).slice(0,5).map(x=>({name:x.name,score:x.score})),at:this.now()};
-  this.data.totalRounds++;this.data.matches.push(result);this.data.matches=this.data.matches.slice(-20);this.emit('round_end',result);this.save();return result
+  this.data.totalRounds++;this.data.matches.push(result);this.data.matches=this.data.matches.slice(-20);this.emit('round_end',{...result,kind:result.type});this.save();return result
  }
  chest(prize=''){const entries=[...this.chestEntries];this.chestEntries.clear();if(!entries.length){this.emit('chest_empty',{prize});return null}const winner=entries[Math.floor(clip(this.random(),0,.9999)*entries.length)];this.award(winner,60,'rương bí ẩn: '+prize);this.emit('chest_winner',{name:winner,prize,entries:entries.length});return winner}
  tick(){if(this.round&&this.now()>=this.round.until)return this.finish();return null}
