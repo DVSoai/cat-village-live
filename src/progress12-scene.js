@@ -16,7 +16,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username,onLev
  panel.appendChild(section);
  const banner=document.createElement('div');banner.className='p12-banner';screen.appendChild(banner);let bannerUntil=0;
  const caption=document.createElement('div');caption.className='p12-viral';screen.appendChild(caption);let clipUntil=0,clipText='';
- const faces=[];for(let i=0;i<cats.length;i++){const group=cats[i]?.group;if(!group||cats[i]?.visualRig)continue; // new rig owns facial expressionsconst face=new THREE.Group();face.position.set(0,.8,.52);group.add(face);const eyes=[];for(const x of [-.14,.14])eyes.push(make(face,sphere,mat('#233b3d'),x,0,0,.052,.055,.025));const mouth=make(face,beam,mat('#765a56'),0,-.14,.01,.09,.02,.02);faces.push({face,eyes,mouth,i})}
+ const faces=[];for(let i=0;i<cats.length;i++){const group=cats[i]?.group;if(!group||cats[i]?.visualRig)continue; /* new rig owns facial expressions */ const face=new THREE.Group();face.position.set(0,.8,.52);group.add(face);const eyes=[];for(const x of [-.14,.14])eyes.push(make(face,sphere,mat('#233b3d'),x,0,0,.052,.055,.025));const mouth=make(face,beam,mat('#765a56'),0,-.14,.01,.09,.02,.02);faces.push({face,eyes,mouth,i})}
  const audio=new VillageAudio();
  const model=new Progress12({storage:localStorage,onEffect:e=>{
   if(e.type==='level_up'){onLevelUp(e);popup('🏡 LÀNG LÊN CẤP '+e.level+'! Nhờ '+sanitize(e.by));burst(0,0,'🎊',22);audio.sfx('achievement')}
