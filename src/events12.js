@@ -1,5 +1,5 @@
 // V1.2-2: time-driven cozy minigames; no payment is required to participate.
-export const MINI_GAMES=['boat','fishing','flowers'];
+export const MINI_GAMES=['boat','fishing','flowers','cooking'];
 export const MINI_DURATION_MS=75_000;
 export const MINI_CYCLE_MS=5*60_000;
 export const CHEST_CYCLE_MS=10*60_000;
@@ -7,7 +7,7 @@ export const WEATHER_CYCLE_MS=4*60_000;
 export const MID_AUTUMN_DURATION_MS=75_000;
 const clean=s=>String(s||'Khách').trim().slice(0,28)||'Khách';
 const constrain=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(Number(v))?Number(v):a));
-export const parseMinigameCommand=s=>{const text=String(s||'').trim().toLowerCase();const boat=text.match(/^!thuyen\s+([1-4])$/);if(boat)return {type:'boat',choice:Number(boat[1])};if(/^!?cau$/.test(text))return {type:'cast'};if(/^!?giat$/.test(text))return {type:'pull'};if(/^!?hoa$/.test(text))return {type:'flower'};if(/^!trungthu$/.test(text))return {type:'festival',season:'mid_autumn'};if(/^!tet$/.test(text))return {type:'festival',season:'tet'};if(/^!noel$/.test(text))return {type:'festival',season:'noel'};if(/^!halloween$/.test(text))return {type:'festival',season:'halloween'};return null};
+export const parseMinigameCommand=s=>{const text=String(s||'').trim().toLowerCase();const boat=text.match(/^!thuyen\s+([1-4])$/);if(boat)return {type:'boat',choice:Number(boat[1])};if(/^!?cau$/.test(text))return {type:'cast'};if(/^!?giat$/.test(text))return {type:'pull'};if(/^!?hoa$/.test(text))return {type:'flower'};if(/^!?nau$/.test(text))return {type:'cook'};if(/^!trungthu$/.test(text))return {type:'festival',season:'mid_autumn'};if(/^!tet$/.test(text))return {type:'festival',season:'tet'};if(/^!noel$/.test(text))return {type:'festival',season:'noel'};if(/^!halloween$/.test(text))return {type:'festival',season:'halloween'};return null};
 export class Events12 {
  constructor({now=()=>Date.now(),random=Math.random,storage=null,onEffect=()=>{}}={}){
   this.now=now;this.random=random;this.storage=storage;this.onEffect=onEffect;
@@ -36,13 +36,14 @@ export class Events12 {
   if(parsed.type==='cast'&&round.kind==='fishing'){round.fishers.set(who,{castAt:this.now(),pulled:false});this.emit('fish_cast',{name:who})}
   if(parsed.type==='pull'&&round.kind==='fishing'){const f=round.fishers.get(who);if(f&&!f.pulled){f.pulled=true;const size=Math.floor(this.random()*90)+10;f.size=size;this.data.totalFish++;this.emit('fish_caught',{name:who,size})}}
   if(parsed.type==='flower'&&round.kind==='flowers'){round.flowerCount++;const n=(round.entrants.get(who)||0)+1;round.entrants.set(who,n);this.data.totalFlowers++;this.emit('flower_picked',{name:who,count:n})}
+  if(parsed.type==='cook'&&round.kind==='cooking'){const stars=1+Math.floor(constrain(this.random(),0,.99999)*5);round.entrants.set(who,(round.entrants.get(who)||0)+stars);this.emit('dish_cooked',{name:who,stars})}
   this.save();return parsed.type
  }
  finishMini(){
   const r=this.active;if(!r)return null;let winner='',detail='';
   if(r.kind==='boat'){const boat=Math.floor(constrain(this.random(),0,.99999)*4)+1;const selected=[...r.entrants.entries()].filter(([,id])=>id===boat).map(([name])=>name);winner=selected.join(', ')||'đội thuyền '+boat;detail='Thuyền số '+boat}
   if(r.kind==='fishing'){const best=[...r.fishers.entries()].filter(([,data])=>data.pulled).sort((a,b)=>b[1].size-a[1].size)[0];winner=best?.[0]||'mèo thợ câu';detail=best?best[1].size+' cm':'Chưa có cá'}
-  if(r.kind==='flowers'){const best=[...r.entrants.entries()].sort((a,b)=>b[1]-a[1])[0];winner=best?.[0]||'cả làng';detail=(best?.[1]||0)+' bông'}
+  if(r.kind==='flowers'||r.kind==='cooking'){const best=[...r.entrants.entries()].sort((a,b)=>b[1]-a[1])[0];winner=best?.[0]||'cả làng';detail=(best?.[1]||0)+(r.kind==='flowers'?' bông':' sao')}
   const result={kind:r.kind,winner,detail};this.active=null;this.emit('mini_end',result);return result
  }
  chest(){const prizes=['Đèn lồng','Chậu hoa hiếm','Mũ mèo','Bánh Trung Thu','Vé hội làng','100 điểm làng'];const pick=prizes[Math.floor(constrain(this.random(),0,.99999)*prizes.length)];this.chestPrize=pick;this.chestUntil=this.now()+12_000;this.data.chests++;this.nextChest=this.now()+CHEST_CYCLE_MS;this.emit('chest_open',{prize:pick,index:this.data.chests});this.save();return pick}
