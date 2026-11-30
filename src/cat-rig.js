@@ -70,21 +70,21 @@ function whiskers(head){
   const y=-.17+j*.075;coords.push(side*.2,y,.32,side*(.47+j*.025),y+.02+(j-1)*.075,.34);
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));
- const lines=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:'#ebe6da',transparent:true,opacity:.8,depthWrite:false}));head.add(lines);
+ const lines=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:'#ebe6da',transparent:true,opacity:.8,depthWrite:false}));head.add(lines);return lines;
 }
 export function createCatRig(profile,{kitten=false}={}){
  const spec={...profile};const root=new THREE.Group();const coat=new THREE.MeshStandardMaterial({map:skinTexture(spec),roughness:.95});
  const under=new THREE.MeshStandardMaterial({color:spec.under,roughness:.97});
  const accent=new THREE.MeshStandardMaterial({color:spec.accent,roughness:.93});
  const iris=new THREE.MeshStandardMaterial({color:spec.eyes,roughness:.37,metalness:.02});
- const silhouette=new THREE.Group();root.add(silhouette);const bodyPivot=new THREE.Group();silhouette.add(bodyPivot);
+ const detailMeshes=[];const silhouette=new THREE.Group();root.add(silhouette);const bodyPivot=new THREE.Group();silhouette.add(bodyPivot);
  const body=mesh(bodyPivot,sphere,coat,0,.54,-.07,.39,.37,.65);
  mesh(bodyPivot,sphere,under,0,.39,.3,.28,.24,.32); // soft chest
  mesh(bodyPivot,sphere,coat,0,.72,-.28,.37,.34,.42); // haunch
  const headJoint=new THREE.Group();headJoint.position.set(0,.84,.43);bodyPivot.add(headJoint);
  mesh(headJoint,sphere,coat,0,0,0,.34,kitten?.35:.305,.325);
  const cheeks=[];for(const side of [-1,1]){
-  cheeks.push(mesh(headJoint,sphere,under,side*.133,-.15,.263,.16,.115,.105));
+  const cheek=mesh(headJoint,sphere,under,side*.133,-.15,.263,.16,.115,.105);cheeks.push(cheek);detailMeshes.push(cheek);
  }
  mesh(headJoint,cone,noseMat,0,-.15,.375,.066,.085,.065).rotation.x=Math.PI/2;
  const mouth=mesh(headJoint,sphere,accent,0,-.227,.328,.05,.018,.019);
@@ -94,14 +94,14 @@ export function createCatRig(profile,{kitten=false}={}){
   mesh(eye,sphere,under,0,0,0,.108,.112,.066);
   mesh(eye,sphere,iris,0,0,.052,.074,.081,.035);
   mesh(eye,sphere,pupilMat,0,-.001,.078,.034,.065,.016);
-  mesh(eye,sphere,glintMat,-.025,.036,.089,.022,.024,.009);
+  detailMeshes.push(mesh(eye,sphere,glintMat,-.025,.036,.089,.022,.024,.009));
   eyes.push(eye);
   const ear=new THREE.Group();ear.position.set(side*.235,.245,-.005);headJoint.add(ear);
   mesh(ear,cone,coat,0,.12,0,.155*spec.ears,.31*spec.ears,.12*spec.ears);
-  mesh(ear,cone,innerMat,0,.115,.053,.097*spec.ears,.22*spec.ears,.021);
+  detailMeshes.push(mesh(ear,cone,innerMat,0,.115,.053,.097*spec.ears,.22*spec.ears,.021));
   ear.rotation.z=-side*.12;ears.push(ear);
  }
- whiskers(headJoint);
+ detailMeshes.push(whiskers(headJoint));
  const legs=[];for(const front of [true,false])for(const side of [-1,1]){
   const x=side*.255,z=front?.37:-.49;
   const pivot=new THREE.Group();pivot.position.set(x,.4,z);silhouette.add(pivot);
@@ -120,6 +120,7 @@ export function createCatRig(profile,{kitten=false}={}){
  const rig={
   root,bodyPivot,headJoint,ears,eyes,tail,legs,mouth,profile:spec,
   get action(){return action},get mood(){return mood},
+  setDetail(high=true){for(const part of detailMeshes)part.visible=!!high},
   play(next,duration=2500,now=performance.now()){if(CAT_ACTIONS.includes(next)){action=next;actionUntil=now+duration;specialUntil=actionUntil}},
   react(next,duration=1700,now=performance.now()){if(CAT_MOODS.includes(next)){moodOverride=next;overrideUntil=now+duration}},
   animate(now,dt,position,{night=false,stats=null,racing=false}={}){
@@ -164,6 +165,6 @@ export function upgradeResidentCats(cats,world){
  }
  return cats;
 }
-export function animateResidentCats(cats,now,dt,{night=false,stats=null,race=false}={}){
- for(let i=0;i<cats.length;i++){const c=cats[i];c.visualRig?.animate(now,dt,c.group.position,{night,stats,racing:race&&i<6})}
+export function animateResidentCats(cats,now,dt,{night=false,stats=null,race=false,detail=true}={}){
+ for(let i=0;i<cats.length;i++){const c=cats[i];c.visualRig?.setDetail(detail);c.visualRig?.animate(now,dt,c.group.position,{night,stats,racing:race&&i<6})}
 }
