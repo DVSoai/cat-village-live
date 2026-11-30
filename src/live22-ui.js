@@ -119,7 +119,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
   if(e.type==='gift_burst'){if(e.kind==='boss'){const u=model.user(e.name);fx.boss={team:u.team||'cam',avatar:u.avatar,until:performance.now()+3800}}popup('🎁 '+e.name+' · '+(e.kind==='rose'?'🌹 HOA HỒNG':e.kind==='boss'?'🌟 QUÀ LỚN':'🐟 QUÀ')+' · ĐẤT + TỐC + SÁT THƯƠNG',3000);burst(0,0,e.kind==='rose'?'🌹':'⚡',14)}
   if(e.type==='territory_winner'){const label=e.winner==='cam'?'🟠 ĐỘI CAM':e.winner==='xanh'?'🔵 ĐỘI XANH':'🤝 HÒA';popup('🏆 '+label+' CHIẾN THẮNG! '+e.cam+' : '+e.xanh,5800);burst(0,0,'🎊',20)}
   if(e.type==='race_winner'){popup('🏁 MÈO '+e.winner+' THẮNG! '+(e.names.join(', ')||'Chưa có người chọn đúng'),5500);burst(0,0,'🏆',20);miuSay('Chúc mừng '+(e.names[0]||'mèo số '+e.winner)+' chiến thắng!',true)}
-  if(e.type==='boss_defeated'){popup('🐟🌧️ CÁO BỊ ĐUỔI! MƯA CÁ VÀ RƯƠNG CHO CẢ PHÒNG!',6500);burst(0,0,'🐟',45);miuSay('Cảm ơn cả phòng! Chúng ta đã cứu làng và nhận rương!',true)}
+  if(e.type==='boss_defeated'){popup('🐟🌧️ CÁO BỊ ĐUỔI! MƯA CÁ VÀ RƯƠNG CHO CẢ PHÒNG!',6500);burst(0,0,'🐟',45);window.__catVillageEvents12?.chest?.();miuSay('Cảm ơn cả phòng! Chúng ta đã cứu làng và nhận rương!',true)}
   if(e.type==='quiz_start'){miuSay('CÂU ĐỐ: '+e.q,true);popup('🧠 MIU ĐỐ: '+e.q,5500)}
   if(e.type==='quiz_winner'){popup('🏅 '+e.name+' TRẢ LỜI ĐÚNG! +45 ĐIỂM!',5000);miuSay('Giỏi quá '+e.name+'! Đáp án là '+e.answer,true)}
   if(e.type==='miu_chat')miuSay(e.name+' ơi! '+cannedAnswers[(quizIndex++)%cannedAnswers.length],true);
