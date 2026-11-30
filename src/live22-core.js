@@ -44,12 +44,12 @@ export class VillageLive22 {
   }
   actor.lastSeen=this.now();actor.avatar=u.avatar;return actor}
  team(name,want){const u=this.user(name);const team=want==='xanh'?'xanh':'cam';u.team=team;this.emit('team',{name:u.name,team});this.save();return team}
- paint(team,count=1,name='Cả làng'){const id=team==='xanh'?2:1;let changed=0;const total=Math.min(168,Math.max(1,Math.floor(count)));
+ paint(team,count=1,name='Cả làng'){const id=team==='xanh'?2:1;let changed=0,lastCell=-1;const total=Math.min(168,Math.max(1,Math.floor(count)));
   for(let i=0;i<total;i++){// Starting from a random tile, fall back to first enemy/empty tile so gifts change the visible map.
    let at=randomCell(this.random);if(this.terrain[at]===id){let offset=1;while(offset<this.terrain.length&&this.terrain[(at+offset)%this.terrain.length]===id)offset++;at=(at+offset)%this.terrain.length}
-   if(this.terrain[at]!==id){this.terrain[at]=id;changed++}
+   if(this.terrain[at]!==id){this.terrain[at]=id;changed++;lastCell=at}
   }
-  if(changed){const u=this.user(name);u.score+=changed;this.emit('paint',{name:u.name,team,cells:changed});this.save()}return changed
+  if(changed){const u=this.user(name);u.score+=changed;this.emit('paint',{name:u.name,team,cells:changed,index:lastCell});this.save()}return changed
  }
  territoryScore(){let cam=0,xanh=0;for(const c of this.terrain){if(c===1)cam++;if(c===2)xanh++}return {cam,xanh}}
  endTerritory(){const {cam,xanh}=this.territoryScore();const winner=cam>xanh?'cam':xanh>cam?'xanh':'draw';
