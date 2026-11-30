@@ -8,7 +8,7 @@ const timer=t=>{const s=Math.max(0,Math.ceil(t/1000));return String(Math.floor(s
 const safe=s=>String(s||'').replace(/[<>]/g,'').slice(0,80);
 export function mountEvents12({world,screen,cats,announce,burst,username,onEvent=()=>{}}){
  const panel=document.querySelector('.panel'),section=document.createElement('section');section.className='events12-panel';
- section.innerHTML='<h3>🎪 V1.2-2 — Sự kiện & mini-game</h3><p id="events12-status">Đang khởi động…</p><p id="events12-weather"></p><div class="events12-buttons"><button data-mini="boat">⛵ Thử đua thuyền</button><button data-mini="fishing">🎣 Thử câu cá</button><button data-mini="flowers">🌼 Thử hái hoa</button><button id="events12-chest">🎁 Thử mở rương</button><button id="events12-festival">🏮 Thử Trung Thu</button><button id="events12-rain">🌧️ Chuyển thời tiết</button></div><p class="events12-hint">Chat: !thuyen 1-4 · cau · giat · !hoa · !trungthu. Không yêu cầu quà tặng để tham gia.</p>';
+ section.innerHTML='<h3>🎪 V1.2-2 — Sự kiện & mini-game</h3><p id="events12-status">Đang khởi động…</p><p id="events12-weather"></p><div class="events12-buttons"><button data-mini="boat">⛵ Thử đua thuyền</button><button data-mini="fishing">🎣 Thử câu cá</button><button data-mini="flowers">🌼 Thử hái hoa</button><button data-mini="cooking">🥐 Thử nấu ăn</button><button id="events12-chest">🎁 Thử mở rương</button><button id="events12-festival">🏮 Thử Trung Thu</button><button id="events12-rain">🌧️ Chuyển thời tiết</button></div><p class="events12-hint">Chat: !thuyen 1-4 · !cheo · !cau · !giat · !hoa · !nau · !trungthu. Không yêu cầu quà tặng để tham gia.</p>';
  panel.appendChild(section);
  const hud=document.createElement('div');hud.className='events12-hud';screen.querySelector('.hud').appendChild(hud);
  const notice=document.createElement('div');notice.className='events12-popup';screen.appendChild(notice);let noticeUntil=0;
@@ -35,14 +35,15 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  function pop(text){notice.textContent=text;noticeUntil=performance.now()+5000;notice.classList.add('show');announce(text)}
  const model=new Events12({storage:localStorage,onEffect:e=>{
   onEvent(e);
-  if(e.type==='mini_start'){pop(({boat:'⛵ ĐUA THUYỀN! Gõ !thuyen 1-4',fishing:'🎣 THI CÂU CÁ! Gõ cau rồi giat',flowers:'🌸 THI HÁI HOA! Gõ !hoa'})[e.kind]);burst(0,0,'🏁',12)}
-  if(e.type==='mini_end'){pop('🏆 '+e.winner+' thắng '+({boat:'đua thuyền',fishing:'thi câu cá',flowers:'thi hái hoa'})[e.kind]+'! '+e.detail);burst(0,0,'🏆',16)}
+  if(e.type==='mini_start'){pop(({boat:'⛵ ĐUA THUYỀN! Gõ !thuyen 1-4',fishing:'🎣 THI CÂU CÁ! Gõ cau rồi giat',flowers:'🌸 THI HÁI HOA! Gõ !hoa',cooking:'🥐 THI NẤU ĂN! Gõ !nau'})[e.kind]);burst(0,0,'🏁',12)}
+  if(e.type==='mini_end'){pop('🏆 '+e.winner+' thắng '+({boat:'đua thuyền',fishing:'thi câu cá',flowers:'thi hái hoa',cooking:'thi nấu ăn'})[e.kind]+'! '+e.detail);burst(0,0,'🏆',16)}
   if(e.type==='chest_open'){pop('🎁 RƯƠNG BÍ ẨN MỞ RA: '+e.prize+'!');burst(0,0,'✨',24)}
   if(e.type==='mid_autumn'){pop('🏮 TRUNG THU LÀNG MÈO! '+safe(e.name)+' mời cả làng rước đèn!');burst(0,0,'🏮',25)}
   if(e.type==='seasonal'){const names={tet:'🧧 TẾT LÀNG MÈO',noel:'🎄 NOEL ẤM ÁP',halloween:'🎃 HALLOWEEN DỄ THƯƠNG'};pop((names[e.season]||'🎊 HỘI LÀNG')+' — '+safe(e.name));burst(0,0,{tet:'🧧',noel:'❄️',halloween:'🎃'}[e.season]||'✨',22)}
   if(e.type==='weather'){pop(({rain:'🌧️ Mưa ghé thăm làng!',mist:'🌫️ Sương mù buổi sáng',rainbow:'🌈 Cầu vồng sau mưa!',sun:'☀️ Nắng lên, mèo ra phơi nắng!'})[e.kind])}
   if(e.type==='fish_caught'){pop('🐟 '+safe(e.name)+' câu được cá '+e.size+'cm!');burst(6,6,'🐟',7)}
   if(e.type==='flower_picked'){burst(-8,9,'🌸',5)}
+  if(e.type==='dish_cooked'){burst(-4,-10,'🥐',6)}
  }});
  for(const btn of section.querySelectorAll('[data-mini]'))btn.onclick=()=>model.startMini(btn.dataset.mini);
  section.querySelector('#events12-chest').onclick=()=>model.chest();
@@ -68,7 +69,7 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
   for(let i=0;i<ripples.length;i++){const r=ripples[i];r.visible=rain;r.scale.setScalar(.7+(t*1.2+i*.25)%2.2);r.material.opacity=.33+.1*Math.sin(t+i)}
   for(let i=0;i<raindrops.length;i++){const o=raindrops[i];o.visible=rain;if(rain){const p=(i*13.7+now*.019)%48;o.position.set(-10+(i*13.3)%20,4-p*.12,-10+(i*8.93)%20)}}mist.visible=s.weather==='mist';rainbow.visible=s.weather==='rainbow';if(s.weather!==lastWeather){lastWeather=s.weather;for(const cat of cats){if(rain)cat.waiting=Math.max(cat.waiting,1.5)}}
   if(now>noticeUntil)notice.classList.remove('show');
-  if(now-lastUi>500){lastUi=now;hud.textContent=s.mini?'🎮 '+({boat:'Đua thuyền',fishing:'Câu cá',flowers:'Hái hoa'})[s.mini.kind]+' '+timer(s.mini.timeLeft):'🎮 Mini-game '+timer(s.nextMini);hud.textContent+=' · 🎁 '+timer(s.nextChest);
+  if(now-lastUi>500){lastUi=now;hud.textContent=s.mini?'🎮 '+({boat:'Đua thuyền',fishing:'Câu cá',flowers:'Hái hoa',cooking:'Nấu ăn'})[s.mini.kind]+' '+timer(s.mini.timeLeft):'🎮 Mini-game '+timer(s.nextMini);hud.textContent+=' · 🎁 '+timer(s.nextChest);
    section.querySelector('#events12-status').textContent=s.mini?'🎮 '+s.mini.kind+' · '+timer(s.mini.timeLeft)+' · '+s.mini.count+' người tham gia':'🎮 Sự kiện sau '+timer(s.nextMini)+' · Rương sau '+timer(s.nextChest);
    section.querySelector('#events12-weather').textContent='🌦️ Thời tiết: '+s.weather+' · '+timer(s.nextWeather)+' · 🐟 '+s.totalFish+' cá · 🌼 '+s.totalFlowers+' hoa';
   }
