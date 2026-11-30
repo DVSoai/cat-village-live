@@ -28,7 +28,13 @@ export class VillageLive22 {
   this.race={started:this.now(),end:this.now()+V22_RACE_MS,round:1,positions:Array(6).fill(0),boosts:Array(6).fill(0),obstacles:[.18,.39,.63,.81],choices:new Map(),winner:0};
   this.boss={started:this.now(),end:this.now()+V22_BOSS_MS,max:400,hp:400,active:true};
   this.quiz={nextAt:this.now()+V22_QUIZ_MS,question:null,until:0,answerTaken:false,index:0};
-  this.turn=0;this.bananaUsed=new Set();this.save();
+  this.turn=0;this.bananaUsed=new Set();
+  // Bring familiar viewer kittens back on stream without spamming "new arrival" alerts.
+  for(const u of Object.values(this.data.users).sort((x,y)=>(y.lastSeen||0)-(x.lastSeen||0)).slice(0,14)){
+   const k=keyOf(u.name),r=this.random();
+   this.actors.set(k,{name:u.name,avatar:avatar(u.avatar),x:.08+r*.84,y:.18+r*.6,seed:r*1000,action:'walk',jumpUntil:0,sleepUntil:0,lastSeen:this.now()});
+  }
+  this.save();
  }
  seedTerrain(){this.terrain.fill(0);for(let y=0;y<V22_H;y++){this.terrain[y*V22_W]=1;this.terrain[y*V22_W+V22_W-1]=2}}
  save(){try{this.storage?.setItem('catVillageLive22',JSON.stringify(this.data))}catch{}}
