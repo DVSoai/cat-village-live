@@ -19,11 +19,12 @@ export function mountOperator20({screen,storage=localStorage,getModels=()=>({}),
  hide.checked=state.hideNames;applyVisibility();hide.onchange=()=>{state.hideNames=hide.checked;applyVisibility();storePrefs()};
  function resumeAfterPause(){
   const ms=Math.max(0,Date.now()-state.pauseStarted);
-  const {retention,village,events,careers}=getModels();
+  const {retention,village,events,careers,live22}=getModels();
   if(retention){for(const key of ['microAt','majorAt','milestoneAt'])retention.events[key]+=ms;if(retention.activeCrisis)retention.activeCrisis.until+=ms;retention.lastTime+=ms;retention.lastFlush+=ms}
   if(village){village.nextRaceAt+=ms;village.nextGoldenAt+=ms;if(village.data.race?.startedAt)village.data.race.startedAt+=ms;if(village.data.race?.finishAt)village.data.race.finishAt+=ms;if(village.data.goldenAt)village.data.goldenAt+=ms}
   if(events){for(const key of ['nextMini','nextChest','nextWeather','festivalUntil','chestUntil','weatherUntil'])if(events[key])events[key]+=ms;if(events.active?.until)events.active.until+=ms;if(events.active?.started)events.active.started+=ms}
   if(careers)careers.nextAt+=ms;
+  if(live22){live22.territory.end+=ms;live22.race.end+=ms;live22.boss.end+=ms;live22.quiz.nextAt+=ms;if(live22.quiz.question)live22.quiz.until+=ms}
  }
  pause.onchange=()=>{if(pause.checked){state.paused=true;state.pauseStarted=Date.now();status('⏸️ Đang tạm dừng lịch sự kiện')}else{resumeAfterPause();state.paused=false;status('▶️ Đã tiếp tục lịch sự kiện')}};
  controls.querySelector('#op20-export').onclick=()=>{try{const json=makeBackup(storage);const blob=new Blob([json],{type:'application/json'});const link=document.createElement('a');const objectURL=URL.createObjectURL(blob);link.href=objectURL;link.download='cat-village-backup-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(objectURL),1000);status('Đã xuất tệp sao lưu JSON.')}catch(e){status('Lỗi xuất: '+e.message)}};
