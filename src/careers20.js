@@ -38,8 +38,8 @@ export class CareerScheduler {
    const [x,z]=agenda.position;
    cat.zone=[x,z,.5,.5];cat.target.set(x,0,z);cat.waiting=agenda.rest?1.6:0;
    cat.careerRole=agenda.role;cat.careerAction=agenda.action;
-   if(agenda.action==='sleep')cat.visualRig?.play('sleep',9000,this.now());
-   else if(agenda.action==='work')cat.visualRig?.play(i%4===0?'stretch':'walk',1800,this.now());
+   if(agenda.action==='sleep')cat.visualRig?.play('sleep',9000,globalThis.performance?.now?.()??this.now());
+   else if(agenda.action==='work')cat.visualRig?.play(i%4===0?'stretch':'walk',1800,globalThis.performance?.now?.()??this.now());
    this.onActivity({index:i,role:agenda.role,action:agenda.action});assigned++;
   }
   this.turn++;this.nextAt=this.now()+CAT_PERIOD_MS;return assigned;
