@@ -108,7 +108,7 @@ window.handleTikTokEvent=(type,name='Khách',data='')=>{const legacyData=type===
 v12=mountVillage12({world,cats,screen,camera,renderer,announce,burst,username:who});
 window.__catVillage12=v12.model;
 events12=mountEvents12({world,screen,cats,announce,burst,username:who,onEvent:e=>progress12?.external(e)});
-progress12=mountProgress12({world,cats,screen,announce,burst,username:who});
+progress12=mountProgress12({world,cats,screen,announce,burst,username:who,onLevelUp:e=>{const thresholds={2:250,4:600,6:1000};const target=thresholds[e.level];if(target&&v12?.model){const delta=target-v12.model.data.progress;if(delta>0)v12.model.contribute(e.by,delta)}}});
 const originalVillageEffect=village11.village.onEffect;
 village11.village.onEffect=e=>{originalVillageEffect(e);progress12?.highlight(e.type,e)};
 window.__catVillageEvents12=events12.model;
