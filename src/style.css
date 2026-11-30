@@ -97,3 +97,33 @@
 .v12-hud{bottom:122px}
 .events12-hud{bottom:99px}
 @container(max-width:380px){.v12-hud{bottom:115px;font-size:9px}.events12-hud{bottom:94px;font-size:9px}}
+
+
+/* V2.0-1: restrict LIVE overlays to predictable safe zones.
+   Broadcaster panel remains outside the 9:16 capture viewport. */
+.screen{isolation:isolate}
+.hud{padding:clamp(6px,2.5cqw,16px)}
+@container (max-width:390px){
+ .v11-jar{top:49px;padding:5px 7px}
+ .v11-race{top:109px}
+ .retention-hud{top:133px}
+ .v12-hud{bottom:104px}
+ .events12-hud{bottom:86px}
+ .bottom{margin-bottom:0}
+ .event{max-width:100%;font-size:10px;line-height:1.15;padding:5px 7px}
+ .tagline{font-size:8px;margin-top:3px}
+}
+@container (max-width:300px){
+ .logo strong{font-size:12px}.logo small{font-size:8px}
+ .v11-jar{top:44px}.v11-race{top:101px}.retention-hud{top:123px}
+ .ret-call{display:none}.v12-hud{bottom:89px}.events12-hud{bottom:72px}
+ .ret-top{max-height:17px}.ret-stat span{font-size:8px}
+}
+@media(max-height:700px) and (min-width:851px){
+ .screen{width:min(390px,calc((100dvh - 26px)*9/16));top:6px}
+}
+/* The query flag ?overlay=1 hides any operator chrome in OBS/LIVE Studio. */
+body.overlay-mode{background:transparent}
+body.overlay-mode .layout{padding:0;display:block;min-height:100vh}
+body.overlay-mode .screen{width:min(100vw,calc(100vh * 9/16));max-width:none;border:none;border-radius:0;box-shadow:none;position:relative;top:0;margin:auto}
+body.overlay-mode .panel{display:none}
