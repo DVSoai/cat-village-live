@@ -114,6 +114,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
   if(e.type==='paint'){const u=model.user(e.name);fx.paint={index:e.index,team:e.team,name:e.name,avatar:u.avatar,until:performance.now()+1700}}
 
   if(e.type==='kitten_join'){popup('🐱 '+e.name+' đã có mèo con trong làng!');burst(0,0,'🐱',6)}
+  if(e.type==='team'&&e.explicit){popup((e.team==='cam'?'🟠 ĐỘI CAM':'🔵 ĐỘI XANH')+' · '+e.name+' CHIẾM ĐẤT!',3000)}
   if(e.type==='follow_welcome'){popup('🎉 CHÀO MỪNG '+e.name+' FOLLOW LÀNG MÈO!',3800);miuSay('Miu chào '+e.name+' đến với làng mèo!',true)}
   if(e.type==='gift_burst'){if(e.kind==='boss'){const u=model.user(e.name);fx.boss={team:u.team||'cam',avatar:u.avatar,until:performance.now()+3800}}popup('🎁 '+e.name+' · '+(e.kind==='rose'?'🌹 HOA HỒNG':e.kind==='boss'?'🌟 QUÀ LỚN':'🐟 QUÀ')+' · ĐẤT + TỐC + SÁT THƯƠNG',3000);burst(0,0,e.kind==='rose'?'🌹':'⚡',14)}
   if(e.type==='territory_winner'){const label=e.winner==='cam'?'🟠 ĐỘI CAM':e.winner==='xanh'?'🔵 ĐỘI XANH':'🤝 HÒA';popup('🏆 '+label+' CHIẾN THẮNG! '+e.cam+' : '+e.xanh,5800);burst(0,0,'🎊',20)}
