@@ -69,7 +69,7 @@ function draw(ctx,snapshot,models,t,hideNames=false){
  for(let i=0;i<Math.min(14,roster.length);i++){
   const a=roster[(i+offset)%roster.length],col=i%7,row=Math.floor(i/7);
   const x=51+col*80,y=507+row*66;
-  const hop=t<a.jumpUntil?Math.abs(Math.sin(t*.014+i)) *15:0;
+  const hop=snapshot.time<a.jumpUntil?Math.abs(Math.sin(t*.014+i))*15:0;
   face(ctx,x+Math.sin(t*.001+i)*4,y-hop,16,['#f0bd86','#d3d3e0','#f2e6ce','#e5abb3'][i%4],hideNames?'':a.avatar);
   if(!hideNames)text(ctx,safe(a.name).slice(0,11),x,y+23,{size:12,align:'center'});
  }
