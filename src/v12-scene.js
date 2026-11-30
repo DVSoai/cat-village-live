@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createCatRig,KITTEN_PROFILE} from './cat-rig.js';
 import {Village12,ZONES,COMMANDS} from './v12-core.js';
 const mat=color=>new THREE.MeshStandardMaterial({color,roughness:.86});
 const G={
@@ -66,6 +67,9 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
  if(id===12){const lute=orb(g,COLORS.wood,[.06,.52,.45],[.27,.33,.1]);beam(g,COLORS.gold,[.08,.9,.45],[.04,.58,.04])}
  jobProps.push({id,g,job});}
  const kitten=new THREE.Group();world.add(kitten);orb(kitten,COLORS.cream,[0,.29,0],[.25,.22,.29]);orb(kitten,COLORS.cream,[0,.59,.13],[.23,.25,.24]);for(const x of [-.16,.16])shape(kitten,G.cone,COLORS.coral,[x,.83,.16],[.12,.24,.12]);kitten.position.set(-.9,.06,.9);
+ // Keep the kitten NPC root and route but replace its primitive body with a small articulated rig.
+ for(const child of [...kitten.children])kitten.remove(child);
+ const kittenRig=createCatRig(KITTEN_PROFILE,{kitten:true});kitten.add(kittenRig.root);
  function notice(message){sticker.textContent=message;sticker.classList.add('show');noticeUntil=performance.now()+4400;announce(message)}
  const model=new Village12({storage:window.localStorage,onEffect:e=>{
   if(e.type==='unlock'){zones[e.zone.id].group.visible=true;const lead=e.leaders.length?e.leaders.join(', '):'cả làng';notice('🎉 MỞ '+e.zone.name.toUpperCase()+'! Cảm ơn: '+lead);burst(...POS[e.zone.id],'🎊',28);focusPoint=POS[e.zone.id];focusUntil=performance.now()+4000}
@@ -100,6 +104,7 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
  function render(time,dt){for(const [key,obj] of Object.entries(zones))if(obj.group.visible)obj.update(time);
   for(const {id,g} of jobProps){const cat=cats[id];g.position.set(cat.group.position.x,.08,cat.group.position.z);g.rotation.y=cat.group.rotation.y;g.rotation.z=Math.sin(time*.005+id)*.035}
   kitten.position.set(-1.0+Math.sin(time*.0009)*.65,.04+Math.max(0,Math.sin(time*.009))*.055,1+Math.cos(time*.001)*.7);kitten.rotation.y=time*.0008;
+  kittenRig.animate(time,dt,kitten.position,{night:false});
   for(const b of billboards)b.group.visible=!model.data.unlocks.includes(b.id);
   if(animation){const passed=time-animation.at;if(passed>2000)animation=null;else if(animation.cat){const g=animation.cat.group;const pulse=Math.sin(passed*.025);
     if(animation.cmd==='!nhay')g.position.y=Math.max(0,pulse)*.27;
