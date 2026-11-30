@@ -23,6 +23,11 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  const lion=new THREE.Group();festivalLayer.add(lion);lion.visible=false;add(lion,orbGeo,c.red,0,.6,0,.54,.44,.5);add(lion,orbGeo,c.gold,0,1.08,.27,.45,.43,.4);for(const x of [-.18,.18])add(lion,orbGeo,c.cream,x,1.15,.62,.085,.09,.06);
  const raindrops=[];for(let i=0;i<48;i++){const p=add(weatherLayer,orbGeo,c.rain,0,0,0,.055,.17,.055);p.visible=false;raindrops.push(p)}
  const mist=add(weatherLayer,boxGeo,new THREE.MeshBasicMaterial({color:'#d6e7ed',transparent:true,opacity:.2,depthWrite:false}),0,.25,0,21,.28,22);mist.visible=false;
+ const ripples=[];for(let i=0;i<4;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.37+i*.24,.018,4,20),new THREE.MeshBasicMaterial({color:'#def9fd',transparent:true,opacity:.55}));ring.rotation.x=-Math.PI/2;ring.position.set(6.7,.2,6);ring.visible=false;weatherLayer.add(ring);ripples.push(ring)}
+ const rainShelter=[[-6.8,-7],[-3.2,-8.5],[5,-8],[8,-3]];
+ const originalZones=cats.map(cat=>cat.zone);
+ let sheltered=false;
+ 
  const rainbow=new THREE.Group();world.add(rainbow);rainbow.visible=false;rainbow.position.set(0,3,-7);const rainbowColors=['#f38a88','#ffe7a3','#a5df9f','#91c8f2','#c4acf3'];for(let i=0;i<5;i++){const line=new THREE.Mesh(new THREE.TorusGeometry(4.2+i*.2,.085,5,40,Math.PI),new THREE.MeshBasicMaterial({color:rainbowColors[i]}));line.rotation.z=0;rainbow.add(line)}
  function pop(text){notice.textContent=text;noticeUntil=performance.now()+5000;notice.classList.add('show');announce(text)}
  const model=new Events12({storage:localStorage,onEffect:e=>{
@@ -49,7 +54,12 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
   chest.visible=s.chestActive;if(chest.visible){chest.rotation.y=Math.sin(t*3)*.1;lid.rotation.x=Math.sin(t*7)*.3-.35;chest.position.y=.25+Math.sin(t*4)*.06}
   for(let i=0;i<lanterns.length;i++){const o=lanterns[i];o.visible=s.festivalActive;if(o.visible)o.position.y=2.2+.22*Math.sin(t*1.6+i)}
   lion.visible=s.festivalActive;if(lion.visible){lion.position.set(Math.sin(t*1.1)*1.2,.1+.2*Math.abs(Math.sin(t*4)),Math.cos(t*1.1)*1.1);lion.rotation.y=t*1.3}
-  const rain=s.weather==='rain';for(let i=0;i<raindrops.length;i++){const o=raindrops[i];o.visible=rain;if(rain){const p=(i*13.7+now*.019)%48;o.position.set(-10+(i*13.3)%20,4-p*.12,-10+(i*8.93)%20)}}mist.visible=s.weather==='mist';rainbow.visible=s.weather==='rainbow';if(s.weather!==lastWeather){lastWeather=s.weather;for(const cat of cats){if(rain)cat.waiting=Math.max(cat.waiting,1.5)}}
+  const rain=s.weather==='rain';
+  if(rain&&!sheltered){sheltered=true;for(let i=0;i<cats.length;i++){const cat=cats[i];const home=rainShelter[i%rainShelter.length];cat.zone=[home[0],home[1],.8,.7];cat.target.set(home[0],0,home[1]);cat.waiting=0}}
+  if(!rain&&sheltered){sheltered=false;for(let i=0;i<cats.length;i++){cats[i].zone=originalZones[i];cats[i].waiting=0}}
+  if(s.weather==='sun'&&Math.floor(t*2)%18===0){for(const cat of cats)if(cat.job==='rest')cat.waiting=Math.max(cat.waiting,.8)}
+  for(let i=0;i<ripples.length;i++){const r=ripples[i];r.visible=rain;r.scale.setScalar(.7+(t*1.2+i*.25)%2.2);r.material.opacity=.33+.1*Math.sin(t+i)}
+  for(let i=0;i<raindrops.length;i++){const o=raindrops[i];o.visible=rain;if(rain){const p=(i*13.7+now*.019)%48;o.position.set(-10+(i*13.3)%20,4-p*.12,-10+(i*8.93)%20)}}mist.visible=s.weather==='mist';rainbow.visible=s.weather==='rainbow';if(s.weather!==lastWeather){lastWeather=s.weather;for(const cat of cats){if(rain)cat.waiting=Math.max(cat.waiting,1.5)}}
   if(now>noticeUntil)notice.classList.remove('show');
   if(now-lastUi>500){lastUi=now;hud.textContent=s.mini?'🎮 '+({boat:'Đua thuyền',fishing:'Câu cá',flowers:'Hái hoa'})[s.mini.kind]+' '+timer(s.mini.timeLeft):'🎮 Mini-game '+timer(s.nextMini);hud.textContent+=' · 🎁 '+timer(s.nextChest);
    section.querySelector('#events12-status').textContent=s.mini?'🎮 '+s.mini.kind+' · '+timer(s.mini.timeLeft)+' · '+s.mini.count+' người tham gia':'🎮 Sự kiện sau '+timer(s.nextMini)+' · Rương sau '+timer(s.nextChest);
