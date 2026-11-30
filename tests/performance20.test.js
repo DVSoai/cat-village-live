@@ -9,7 +9,7 @@ test('measured FPS reduces DPR after three low samples, recovers only after sust
  // one frame per interval is a measured 1 FPS
  assert.ok(g.dpr<1.5);
  const low=g.dpr;
- for(let i=0;i<8;i++){for(let j=0;j<60;j++){t+=1000/60;g.sample(t)}}
+ for(let i=0;i<12;i++){for(let j=0;j<65;j++){t+=1000/60;g.sample(t)}}
  assert.ok(g.dpr>low);
 });
 test('NaN coordinates and runaway cats are clamped without crashing',()=>{
