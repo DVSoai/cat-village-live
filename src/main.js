@@ -87,7 +87,7 @@ function burst(x,z,symbol,count=8){count=Math.min(count,Math.max(0,96-particles.
 let eventTimer,festivalUntil=0;function announce(msg){const el=document.getElementById('event');el.textContent=msg;el.style.opacity=1;clearTimeout(eventTimer);eventTimer=setTimeout(()=>el.style.opacity=.48,5500)}
 window.handleTikTokEvent=function(type,username='Khách',data=''){username=String(username||'Khách').replace(/[<>]/g,'').slice(0,28);switch(type){
 case 'chat':if(!Object.hasOwn(state.visitors,username)){state.visitors[username]=1;state.visits++;announce('🐱 Chào mừng '+username+' ghé thăm làng!');burst(0,0,'👋',5)}else announce('💬 '+username+': '+String(data||'Meo meo!').slice(0,100));break;
-case 'like':{const count=typeof data==='number'?Math.max(1,Math.min(data,1000)):1;state.hearts+=count;announce('❤️ '+username+' giúp vườn cây tươi tốt!');burst(-6,6,'💧',Math.min(18,Math.ceil(count/8)));break}
+case 'like':{const n=typeof data==='number'?data:data?.count;const count=Math.max(1,Math.min(Number(n)||1,1000));state.hearts+=count;announce('❤️ '+username+' giúp vườn cây tươi tốt!');burst(-6,6,'💧',Math.min(18,Math.ceil(count/8)));break}
 case 'gift_rose':state.flowers++;if(state.flowers<=100)flower(-1.9+((state.flowers-1)%10)*.33,7.2+Math.floor((state.flowers-1)/10)*.36,state.flowers);announce('🌹 '+username+' trồng một bông hoa cho làng!');burst(0,5,'🌸',10);break;
 case 'gift_food':case 'gift_tractor':state.fish+=10;announce('🐟 '+username+' mang 10 con cá đến cho đàn mèo!');burst(0,0,'🐟',12);for(const c of cats)if(c.job==='kitchen'||c.job==='rest')c.waiting=0;break;
 case 'gift_super':announce('🎉 Lễ hội toàn làng! Cảm ơn '+username+'!');burst(0,0,'🎊',30);festivalUntil=performance.now()+9500;break;
@@ -101,7 +101,7 @@ liveButton.onclick=()=>{
  const url=document.getElementById('liveUrl').value.trim();
  try{const parsed=new URL(url);if(!['ws:','wss:'].includes(parsed.protocol))throw Error()}catch{liveStatus.textContent='URL WebSocket không hợp lệ';return}
  stopLive=connectLive({url,onStatus:s=>liveStatus.textContent=statusLabels[s]||s,onEvent:e=>{
- const payload=e.type==='chat'?{text:e.data,avatar:e.avatar}:e.type.startsWith('gift_')?{count:e.data,coins:e.coins,avatar:e.avatar,giftName:e.giftName}:e.data;
+ const payload=e.type==='chat'?{text:e.data,avatar:e.avatar}:e.type.startsWith('gift_')?{count:e.data,coins:e.coins,avatar:e.avatar,giftName:e.giftName}:e.type==='like'?{count:e.data,avatar:e.avatar}:e.type==='follow'?{avatar:e.avatar}:e.data;
  window.handleTikTokEvent(e.type,e.user,payload);
  }});
  liveButton.textContent='Ngắt kết nối';
