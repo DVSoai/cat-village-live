@@ -20,7 +20,8 @@ export class VillageGames21 {
   this.round=null;this.cooldowns=new Map();this.chestEntries=new Set();this.nextSpin=new Map();this.lastDisplay='';this.save();}
  emit(type,data={}){this.onEvent({...data,type})}
  save(){try{this.storage?.setItem('catVillageGames21',JSON.stringify(this.data))}catch{}}
- user(name){const label=safe(name),key=label.toLowerCase();let u=Object.hasOwn(this.data.users,key)?this.data.users[key]:null;if(!u){u={name:label,wallet:100,points:0,wins:0,fishRare:0,flowers:0,cooked:0,boatWins:0,catWins:0,bossWins:0,spinAt:0,lastActivity:this.now()};this.data.users[key]=u}return u}
+ user(name){const label=safe(name),key=label.toLowerCase();let u=Object.hasOwn(this.data.users,key)?this.data.users[key]:null;if(!u){const entries=Object.entries(this.data.users);if(entries.length>=1000){const weakest=entries.sort((a,b)=>a[1].points-b[1].points||a[1].lastActivity-b[1].lastActivity)[0];if(weakest)delete this.data.users[weakest[0]]}
+  u={name:label,wallet:100,points:0,wins:0,fishRare:0,flowers:0,cooked:0,boatWins:0,catWins:0,bossWins:0,spinAt:0,lastActivity:this.now()};this.data.users[key]=u}return u}
  award(name,amount,reason){const user=this.user(name),n=Math.floor(clip(amount,0,500));user.wallet=Math.min(3000,user.wallet+n);user.points+=n;user.lastActivity=this.now();this.emit('reward',{name:user.name,amount:n,reason});this.save();return n}
  start(type,durationMs=70000){if(!GAME_TYPES21.includes(type))return false;if(this.round)this.finish();
   this.round={type,until:this.now()+durationMs,started:this.now(),participants:new Map(),damage:0,target:100};
@@ -31,7 +32,10 @@ export class VillageGames21 {
   if(cmd==='!ruong'){this.chestEntries.add(user);if(this.chestEntries.size>limit)this.chestEntries.delete(this.chestEntries.values().next().value);this.emit('chest_join',{name:user,count:this.chestEntries.size});return 'chest'}
   if(cmd==='!quay'){const u=this.user(user);if(u.spinAt&&this.now()-u.spinAt<600000){this.emit('spin_wait',{name:user,ms:600000-(this.now()-u.spinAt)});return 'spin_wait'}u.spinAt=this.now();const prize=[5,10,15,20,40,75][Math.floor(clip(this.random(),0,.9999)*6)];this.award(user,prize,'vòng quay miễn phí');this.emit('spin',{name:user,prize});return 'spin'}
   if(!this.round)return null;
-  const r=this.round,kind=r.type;const key=user.toLowerCase(),now=this.now(),last=this.cooldowns.get(key)||0;
+  const r=this.round,kind=r.type;
+  const valid={cat_race:/^!(?:chon [1-6]|cuoc [1-6] [0-9]{1,3})$/,boat:/^!(?:thuyen [1-4]|cheo)$/,fishing:/^!(?:cau|giat)$/,flowers:/^!(?:hoa|hai)$/,cooking:/^!nau$/,boss:/^!danh$/};
+  if(!valid[kind]?.test(cmd))return null;
+  const key=user.toLowerCase(),now=this.now(),last=this.cooldowns.get(key)||0;
   if(now-last<650)return 'cooldown';
   const choice=cmd.match(/^!(?:chon|thuyen)\s+([1-6])$/);
   const bet=cmd.match(/^!cuoc\s+([1-6])\s+(\d{1,3})$/);
@@ -46,7 +50,7 @@ export class VillageGames21 {
   if(kind==='flowers'&&['!hoa','!hai'].includes(cmd)){const count=1+Math.floor(clip(this.random(),0,.9999)*5);p.score+=count;this.user(user).flowers+=count;action='flower'}
   if(kind==='cooking'&&cmd==='!nau'){const stars=1+Math.floor(clip(this.random(),0,.9999)*5);p.score+=stars;this.user(user).cooked++;action='cook'}
   if(kind==='boss'&&cmd==='!danh'){const hit=5+Math.floor(clip(this.random(),0,.9999)*11);p.score+=hit;r.damage+=hit;action='attack';if(r.damage>=r.target)this.finish()}
-  if(action){p.actions++;this.cooldowns.set(key,now);this.emit('action',{name:user,type:kind,action,score:p.score,choice:p.choice,damage:r.damage,stake:p.stake});this.save()}
+  if(action){p.actions++;this.cooldowns.set(key,now);if(this.cooldowns.size>1200)this.cooldowns.delete(this.cooldowns.keys().next().value);this.emit('action',{name:user,type:kind,action,score:p.score,choice:p.choice,damage:r.damage,stake:p.stake});this.save()}
   return action;
  }
  finish(externalWinner=0){const r=this.round;if(!r)return null;this.round=null;const players=[...r.participants.values()];let winners=[],reason='';
