@@ -11,6 +11,7 @@ import {upgradeResidentCats,animateResidentCats,CAT_ROSTER} from './cat-rig.js';
 import {mountCatReview} from './cat-review.js';
 import {AdaptiveQuality,clampCatPosition} from './performance20.js';
 import {CareerScheduler} from './careers20.js';
+import {mountOperator20} from './operator20.js';
 const career20=new CareerScheduler();
 let catReview=null;
 let progress12=null;
@@ -109,7 +110,7 @@ const clockText=(night?'🌙':'☀️')+' '+String(hour).padStart(2,'0')+':'+Str
 career20.tick(cats,{hour,weather:events12?.model?.weather||'sun',zones:v12?.model?.data?.unlocks||[],racing:village11?.village?.data?.race?.phase==='running',paused:window.__catVillageOperator20?.paused});
 for(const c of cats){clampCatPosition(c.group.position);if(v11RaceMove(c,now))continue;c.waiting-=dt;if(c.waiting<=0){const v=c.target.clone().sub(c.group.position);v.y=0;if(v.length()<.22){c.target.set(c.zone[0]+(Math.random()-.5)*c.zone[2]*2,0,c.zone[1]+(Math.random()-.5)*c.zone[3]*2);c.waiting=.8+Math.random()*3}else{v.normalize();c.group.position.addScaledVector(v,dt*c.speed*(night?.45:1)*(retentionModel?.data?.stats?.hunger<25?.5:1));c.group.rotation.y=Math.atan2(v.x,v.z);c.group.position.y=Math.sin(elapsed*12+c.phase)*.035}}else c.group.position.y=Math.sin(elapsed*2+c.phase)*.015;if(now<festivalUntil)c.group.position.y+=Math.max(0,Math.sin(elapsed*8+c.phase))*.13;clampCatPosition(c.group.position)}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.y+=dt*.8;p.x+=p.drift*dt;vector.set(p.x,p.y,p.z).project(camera);p.div.style.left=((vector.x+1)/2*screen.clientWidth)+'px';p.div.style.top=((-vector.y+1)/2*screen.clientHeight)+'px';p.div.style.opacity=Math.min(1,p.life);if(p.life<=0){p.div.remove();particles.splice(i,1)}}
-v11Render(now,dt);retentionRender(now,dt);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt);progress12?.render(now,dt,hour,retentionModel?.snapshot());animateResidentCats(cats,now,dt,{night,stats:retentionModel?.data?.stats,race:village11?.village?.data?.race?.phase==='running',detail:camera.zoom>1.6});catReview?.render(now);renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
+v11Render(now,dt,!!window.__catVillageOperator20?.paused);retentionRender(now,dt,!!window.__catVillageOperator20?.paused);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt,!!window.__catVillageOperator20?.paused);progress12?.render(now,dt,hour,retentionModel?.snapshot());animateResidentCats(cats,now,dt,{night,stats:retentionModel?.data?.stats,race:village11?.village?.data?.race?.phase==='running',detail:camera.zoom>1.6});catReview?.render(now);renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
 const village11=mountV11({scene,world,camera,screen,cats,announce,burst,username:who,baselineState:state});
 v11Render=village11.render;v11RaceMove=village11.raceMove;
 const originalHandler=window.handleTikTokEvent;
@@ -131,3 +132,6 @@ window.__catVillage11=village11.village;
 // Read-only QA: inspect the exact 20 resident profiles, independent from gifts/TikTok.
 window.catVillageCatRoster=CAT_ROSTER;
 catReview=mountCatReview({cats,getKitten:()=>v12?.kittenRig,camera});
+window.__catVillageOperator20=mountOperator20({screen,storage:localStorage,getModels:()=>({retention:retention.model,village:village11.village,events:events12?.model,careers:career20})});
+const releaseParams=new URLSearchParams(location.search);
+if(releaseParams.get('overlay')==='1'&&releaseParams.get('autolive')==='1')liveButton.click();
