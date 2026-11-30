@@ -24,9 +24,10 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
  const panel=document.querySelector('.panel'),section=document.createElement('section');section.className='v21-games-panel';
  section.innerHTML='<h3>🎮 V2.1 — Chơi thật bằng chat</h3><p>Mọi điểm trong mục này là điểm làng miễn phí, không mua bằng tiền/coins và không quy đổi ra tiền/quà.</p><div id="v21-rules"></div><div id="v21-current"></div><div class="v21-game-buttons"><button data-kind="cat_race">🏁 Test đua mèo</button><button data-kind="boat">⛵ Test đua thuyền</button><button data-kind="fishing">🎣 Test câu cá</button><button data-kind="flowers">🌼 Test hái hoa</button><button data-kind="cooking">🥐 Test nấu ăn</button><button data-kind="boss">🦊 Test boss cáo</button></div><p>💬 <b>!chon 1–6, !cuoc 1 10, !thuyen 1–4, !cheo, !cau, !giat, !hoa, !nau, !danh, !ruong, !quay, !bang</b></p><div id="v21-leaders"></div><p id="v21-wallet"></p><p id="v21-summary"></p>';
  panel.appendChild(section);
+ const pending=[];
  const model=new VillageGames21({storage:localStorage,onEvent:e=>{
   if(e.type==='round_start'){flash('🎮 '+({cat_race:'ĐUA MÈO',boat:'ĐUA THUYỀN',fishing:'CÂU CÁ',flowers:'HÁI HOA',cooking:'THI NẤU ĂN',boss:'BOSS CÁO'}[e.kind]||e.kind).toUpperCase());burst(3,2,'🎮',9)}
-  if(e.type==='round_end'){flash('🏆 '+(e.winners.join(', ')||'Cả làng')+' · '+e.reason);burst(3,2,'🏆',15);onResult(e)}
+  if(e.type==='round_end'){flash('🏆 '+(e.winners.join(', ')||'Cả làng')+' · '+e.reason);burst(3,2,'🏆',15);onResult(e);if(pending.length){const next=pending.shift();model.start(next.kind,next.ms)}}
   if(e.type==='reward'){burst(3,2,'⭐',4)}
   if(e.type==='chest_winner'){flash('🎁 '+e.name+' trúng rương bí ẩn: '+e.prize);burst(0,0,'🎁',12)}
   if(e.type==='spin'){flash('🎡 '+e.name+' nhận '+e.prize+' điểm làng');burst(4,2,'✨',12)}
@@ -43,12 +44,13 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
  for(const [label,cmd] of [['🎡 Quay miễn phí','!quay'],['🎁 Vào rương','!ruong'],['🏆 Bảng điểm','!bang']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>window.handleTikTokEvent('chat',actor(),cmd);toolBar.appendChild(button)}
  section.appendChild(toolBar);
  const playLine=document.createElement('div');playLine.className='v21-game-buttons';const chatBox=document.createElement('input');chatBox.placeholder='Nhập lệnh: !cau, !nau, !danh…';chatBox.setAttribute('aria-label','Lệnh chat thử nghiệm');const send=document.createElement('button');send.textContent='Gửi lệnh';send.onclick=()=>{if(chatBox.value.trim())window.handleTikTokEvent('chat',actor(),chatBox.value.trim())};playLine.append(chatBox,send);section.appendChild(playLine);
+ function enqueue(kind,ms){if(model.round){if(pending.length<4&&!pending.some(x=>x.kind===kind))pending.push({kind,ms})}else model.start(kind,ms)}
  function legacyEvent(e){if(!e||!e.type)return;
-  if(e.type==='race_start')model.start('cat_race',60000);
+  if(e.type==='race_start')enqueue('cat_race',60000);
   if(e.type==='race_end'&&model.round?.type==='cat_race')model.finish(e.winner);
-  if(e.type==='mini_start'&&['boat','fishing','flowers','cooking'].includes(e.kind))model.start(e.kind,75000);
+  if(e.type==='mini_start'&&['boat','fishing','flowers','cooking'].includes(e.kind))enqueue(e.kind,75000);
   if(e.type==='mini_end'&&model.round?.type===e.kind)model.finish();
-  if(e.type==='major'&&e.kind==='fox')model.start('boss',90000);
+  if(e.type==='major'&&e.kind==='fox')enqueue('boss',90000);
   if(e.type==='chest_open')model.chest(e.prize);
  }
  function handle(type,user,data){if(type!=='chat')return;const text=typeof data==='string'?data:data?.text||'';model.command(user,text)}
