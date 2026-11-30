@@ -28,7 +28,7 @@ export class Progress12 {
   if(type==='follow'){this.addXp(5,user)}
   this.checkAchievements(user);this.save()}
  checkAchievements(user){for(const [id,pass,label] of [['harvest100',this.data.harvest>=100,'Thu hoạch 100 rau'],['fish50',this.data.fish>=50,'Câu 50 cá'],['flowers200',this.data.flowers>=200,'Trồng 200 hoa']])if(pass&&!this.data.achievements.includes(id)){this.data.achievements.push(id);this.data.coins+=100;this.emit('achievement',{id,label,by:safe(user)})}}
- buy(id,user){const item=DECOR.find(x=>x.id===id);if(!item||this.data.coins<item.price)return false;this.data.coins-=item.price;const asset={id:item.id,name:item.name,by:safe(user),at:this.now()};this.data.decor.push(asset);this.emit('decor_bought',asset);this.save();return true}
+ buy(id,user){const item=DECOR.find(x=>x.id===id);if(!item||this.data.coins<item.price||this.data.decor.length>=20)return false;this.data.coins-=item.price;const asset={id:item.id,name:item.name,by:safe(user),at:this.now()};this.data.decor.push(asset);this.emit('decor_bought',asset);this.save();return true}
  top(limit=3){return Object.values(this.data.contributors).sort((a,b)=>b.xp-a.xp).slice(0,limit)}
  snapshot(){return {...this.data,top:this.top(),nextLevel:this.data.level<10?VILLAGE_LEVELS[this.data.level]:null}}
 }
