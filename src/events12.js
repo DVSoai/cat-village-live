@@ -9,8 +9,8 @@ const clean=s=>String(s||'Khách').trim().slice(0,28)||'Khách';
 const constrain=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(Number(v))?Number(v):a));
 export const parseMinigameCommand=s=>{const text=String(s||'').trim().toLowerCase();const boat=text.match(/^!thuyen\s+([1-4])$/);if(boat)return {type:'boat',choice:Number(boat[1])};if(/^!?cau$/.test(text))return {type:'cast'};if(/^!?giat$/.test(text))return {type:'pull'};if(/^!?hoa$/.test(text))return {type:'flower'};if(/^!?nau$/.test(text))return {type:'cook'};if(/^!trungthu$/.test(text))return {type:'festival',season:'mid_autumn'};if(/^!tet$/.test(text))return {type:'festival',season:'tet'};if(/^!noel$/.test(text))return {type:'festival',season:'noel'};if(/^!halloween$/.test(text))return {type:'festival',season:'halloween'};return null};
 export class Events12 {
- constructor({now=()=>Date.now(),random=Math.random,storage=null,onEffect=()=>{}}={}){
-  this.now=now;this.random=random;this.storage=storage;this.onEffect=onEffect;
+ constructor({now=()=>Date.now(),random=Math.random,storage=null,onEffect=()=>{},canStart=()=>true}={}){
+  this.now=now;this.random=random;this.storage=storage;this.onEffect=onEffect;this.canStart=canStart;
   let prev;try{prev=JSON.parse(storage?.getItem('catVillageEvents12')||'null')}catch{}
   this.data={totalFish:0,totalFlowers:0,boatWins:{},chests:0,seasonalVisits:0,...(prev&&typeof prev==='object'?prev:{})};
   this.active=null;this.nextMini=now()+MINI_CYCLE_MS;this.nextChest=now()+CHEST_CYCLE_MS;
@@ -50,7 +50,7 @@ export class Events12 {
  startFestival(who='cả làng'){return this.startSeason('mid_autumn',who)}
  startSeason(season='mid_autumn',who='cả làng'){if(!['mid_autumn','tet','noel','halloween'].includes(season))return false;this.season=season;this.festivalUntil=this.now()+MID_AUTUMN_DURATION_MS;this.data.seasonalVisits++;this.emit(season==='mid_autumn'?'mid_autumn':'seasonal',{season,name:clean(who),until:this.festivalUntil});this.save();return true}
  setWeather(kind){if(!['sun','rain','mist','rainbow'].includes(kind))return;this.weather=kind;this.weatherUntil=this.now()+WEATHER_CYCLE_MS;this.nextWeather=this.weatherUntil;this.emit('weather',{kind});}
- tick(){const n=this.now();if(this.active&&n>=this.active.until)this.finishMini();if(n>=this.nextMini)this.startMini();if(n>=this.nextChest)this.chest();
+ tick(){const n=this.now();if(this.active&&n>=this.active.until)this.finishMini();if(n>=this.nextMini){if(this.canStart())this.startMini();else this.nextMini=n+10000}if(n>=this.nextChest)this.chest();
   if(n>=this.nextWeather){const next=this.weather==='rain'?'rainbow':this.weather==='rainbow'?'sun':this.weather==='sun'?'mist':'rain';this.setWeather(next)}
  }
  snapshot(){const now=this.now();return {mini:this.active?{kind:this.active.kind,timeLeft:Math.max(0,this.active.until-now),count:this.active.kind==='fishing'?this.active.fishers.size:this.active.entrants.size}:null,nextMini:Math.max(0,this.nextMini-now),nextChest:Math.max(0,this.nextChest-now),nextWeather:Math.max(0,this.nextWeather-now),weather:this.weather,festivalActive:this.festivalUntil>now,season:this.season,chestActive:this.chestUntil>now,chestPrize:this.chestPrize,totalFish:this.data.totalFish,totalFlowers:this.data.totalFlowers,chests:this.data.chests}}
