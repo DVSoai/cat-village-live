@@ -32,8 +32,8 @@ export function mountRetention({screen,cats,announce,burst,village11,onSceneEven
  });
  let prevUpdate=0;
  function action(type,name,payload){return model.action(type,name,payload)}
- function render(now,dt){
-  model.tick();
+ function render(now,dt,paused=false){
+  if(!paused)model.tick();
   for(const [index,end] of waving){if(now>=end){waving.delete(index);continue}const cat=cats[index];if(!cat)continue;cat.group.rotation.y=Math.atan2(21-cat.group.position.x,29-cat.group.position.z);cat.group.position.y+=Math.abs(Math.sin(now*.017))*0.06}
   if(now-prevUpdate<350)return;
   prevUpdate=now;
