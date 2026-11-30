@@ -25,7 +25,7 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
  section.innerHTML='<h3>🎮 V2.1 — Chơi thật bằng chat</h3><p>Mọi điểm trong mục này là điểm làng miễn phí, không mua bằng tiền/coins và không quy đổi ra tiền/quà.</p><div id="v21-rules"></div><div id="v21-current"></div><div class="v21-game-buttons"><button data-kind="cat_race">🏁 Test đua mèo</button><button data-kind="boat">⛵ Test đua thuyền</button><button data-kind="fishing">🎣 Test câu cá</button><button data-kind="flowers">🌼 Test hái hoa</button><button data-kind="cooking">🥐 Test nấu ăn</button><button data-kind="boss">🦊 Test boss cáo</button></div><p>💬 <b>!chon 1–6, !cuoc 1 10, !thuyen 1–4, !cheo, !cau, !giat, !hoa, !nau, !danh, !ruong, !quay, !bang</b></p><div id="v21-leaders"></div><p id="v21-wallet"></p><p id="v21-summary"></p>';
  panel.appendChild(section);
  const model=new VillageGames21({storage:localStorage,onEvent:e=>{
-  if(e.type==='round_start'){flash('🎮 '+({cat_race:'ĐUA MÈO',boat:'ĐUA THUYỀN',fishing:'CÂU CÁ',flowers:'HÁI HOA',cooking:'THI NẤU ĂN',boss:'BOSS CÁO'}[e.type==='round_start'?e.type:e.type]||e.type).toUpperCase());burst(3,2,'🎮',9)}
+  if(e.type==='round_start'){flash('🎮 '+({cat_race:'ĐUA MÈO',boat:'ĐUA THUYỀN',fishing:'CÂU CÁ',flowers:'HÁI HOA',cooking:'THI NẤU ĂN',boss:'BOSS CÁO'}[e.kind]||e.kind).toUpperCase());burst(3,2,'🎮',9)}
   if(e.type==='round_end'){flash('🏆 '+(e.winners.join(', ')||'Cả làng')+' · '+e.reason);burst(3,2,'🏆',15);onResult(e)}
   if(e.type==='reward'){burst(3,2,'⭐',4)}
   if(e.type==='chest_winner'){flash('🎁 '+e.name+' trúng rương bí ẩn: '+e.prize);burst(0,0,'🎁',12)}
