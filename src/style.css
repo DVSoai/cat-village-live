@@ -149,3 +149,16 @@ body.overlay-mode .panel{display:none}
 .screen.privacy-names .event,
 .screen.privacy-names .ret-top span{visibility:hidden!important}
 .screen.privacy-names .ret-top::after{content:"🔒 Đang ẩn tên người xem";font-size:9px}
+
+
+/* TikTok portrait safe composition: leave lower ~15% clear of controls. */
+body.overlay-mode .screen .bottom{position:absolute;bottom:16%;left:2%;right:2%;width:auto}
+body.overlay-mode .v12-hud{bottom:25%}
+body.overlay-mode .events12-hud{bottom:22%}
+body.overlay-mode .p12-viral{top:62%}
+body.overlay-mode .v11-toast{top:38%}
+body.overlay-mode .v12-notice{top:43%}
+@container(max-width:380px){
+ body.overlay-mode .v12-hud{bottom:25%}
+ body.overlay-mode .events12-hud{bottom:22%}
+}
