@@ -43,17 +43,24 @@ function draw(ctx,snapshot,models,t,hideNames=false){
   face(ctx,x,y,8,i%2?'#8cdaed':'#ffc178',hideNames?'':a.avatar);
  }
  text(ctx,'🏁 ĐUA MÈO · 02:00',330,39,{size:23,color:'#fff6cb'});
- const left=322,right=576,top=69,width=right-left;
+ // Six vertical downhill lanes, not a static scoreboard. All racers visibly descend.
+ const left=323,top=69,trackHeight=327,lane=42.5;
  for(let i=0;i<6;i++){
-  const y=top+i*52;
-  fill(i%2?'#24485b':'#335166',left,y,width,46,6);
-  for(const v of race.obstacles){const k=left+v*width;fill('#ffe074',k,y+12,8,22,3)}
-  const p=race.positions[i],x=left+Math.min(.94,p)*(width-28)+13;
-  const runner=roster.find(a=>race.choiceNames?.[i]?.includes(a.name));
-  face(ctx,x,y+22,12,['#f1b46f','#c1c3ce','#fff1dd','#a19a99','#e8b28e','#d9c6f5'][i],hideNames?'':runner?.avatar||'');
-  text(ctx,'#'+(i+1),right-5,y+11,{size:14,align:'right',color:'#ffffff'});
-  if(p>.01){text(ctx,Math.round(p*100)+'%',right-5,y+34,{size:13,align:'right',color:'#f9dba8'})}
+  const x=left+i*lane,center=x+lane/2;
+  fill(i%2?'#24485b':'#335166',x,top,lane-2,350,6);
+  text(ctx,'#'+(i+1),center,top+13,{size:14,align:'center'});
+  // Cobblestones / bananas slow a cat when its progress reaches the obstacle.
+  for(const v of race.obstacles){const k=top+23+v*trackHeight;
+   fill('#c4bc98',x+3,k,8,7,2);fill('#ffc86a',center+5,k-2,13,10,4);
+  }
+  const p=race.positions[i],y=top+31+Math.min(.96,p)*trackHeight;
+  const selected=race.choiceNames?.[i]||[];
+  const runner=roster.find(a=>selected.includes(a.name));
+  face(ctx,center+Math.sin(t*.007+i)*3,y,14,['#f1b46f','#c1c3ce','#fff1dd','#a19a99','#e8b28e','#d9c6f5'][i],hideNames?'':runner?.avatar||'');
+  text(ctx,Math.round(p*100)+'%',center,top+337,{size:11,align:'center',color:'#fff1b6'});
  }
+ fill('#f7e2b1',left,top+321,lane*6-2,4,2);
+ text(ctx,'🏁 ĐÍCH',left+lane*3,top+313,{size:15,align:'center',color:'#fff4c2'});
  fill('#324e43e9',9,451,582,179,14);
  text(ctx,'🐾 MÈO CON NGƯỜI XEM TRONG LÀNG',23,471,{size:20,color:'#fff1cb'});
  text(ctx,'Đang hiện: '+Math.min(roster.length,14)+' / '+snapshot.actors+' bạn',576,471,{size:13,align:'right',color:'#bdf8e9'});
