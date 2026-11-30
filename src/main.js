@@ -144,7 +144,7 @@ window.__catVillage11=village11.village;
 // Read-only QA: inspect the exact 20 resident profiles, independent from gifts/TikTok.
 window.catVillageCatRoster=CAT_ROSTER;
 catReview=mountCatReview({cats,getKitten:()=>v12?.kittenRig,camera});
-window.__catVillageOperator20=mountOperator20({screen,storage:localStorage,getModels:()=>({retention:retention.model,village:village11.village,events:events12?.model,careers:career20}),getQAReport:()=>qa20.report({renderer:navigator.userAgent,resolution:screen.clientWidth+'x'+screen.clientHeight,dpr:quality})});
+window.__catVillageOperator20=mountOperator20({screen,storage:localStorage,getModels:()=>({retention:retention.model,village:village11.village,events:events12?.model,careers:career20,live22:live22?.model}),getQAReport:()=>qa20.report({renderer:navigator.userAgent,resolution:screen.clientWidth+'x'+screen.clientHeight,dpr:quality})});
 window.__catVillageQA20=qa20;
 village21=createVillage21({world,camera,renderer,screen,announce,burst});
 games21=mountGames21({world,screen,cats,announce,burst,username:who,onFocus:key=>{const d=village21.districts.find(x=>x.id===key);if(d)village21.zoomTo(d.x,d.z,1.15)},onRequestStart:kind=>{if(kind==='cat_race'){village11.village.startRace();return true}if(['boat','fishing','flowers','cooking'].includes(kind)){events12.model.startMini(kind);return true}return false},onResult:e=>{if(e.kind==='boss'&&e.winners.length)retention.model.heal('safety',10,'boss') }});
