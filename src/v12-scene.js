@@ -74,6 +74,7 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
  const model=new Village12({storage:window.localStorage,onEffect:e=>{
   if(e.type==='unlock'){zones[e.zone.id].group.visible=true;const lead=e.leaders.length?e.leaders.join(', '):'cả làng';notice('🎉 MỞ '+e.zone.name.toUpperCase()+'! Cảm ơn: '+lead);burst(...POS[e.zone.id],'🎊',28);focusPoint=POS[e.zone.id];focusUntil=performance.now()+4000}
   if(e.type==='command'){const cmd=e.command,cat=cats[cmd==='!hat'?6:cmd==='!an'?2:cmd==='!tham'?7:cmd==='!nhay'?5:1];animation={cmd,cat,at:performance.now(),name:e.user};
+    if(cat?.visualRig){const moves={'!an':'groom','!vuot':'sit','!hat':'sit','!nhay':'jump','!chup':'idle','!tham':'stretch'};cat.visualRig.play(moves[cmd]||'idle',2200);cat.visualRig.react(cmd==='!nhay'?'surprised':'happy',2200)}
     notice(pretty[cmd]+' — '+e.user);
     const x=cat?.group?.position.x||0,z=cat?.group?.position.z||0;
     burst(x,z,cmd==='!hat'?'🎵':cmd==='!an'?'🍞':cmd==='!vuot'?'💗':cmd==='!nhay'?'✨':cmd==='!chup'?'📷':'🏠',8);
@@ -118,5 +119,5 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
   if(time>noticeUntil)sticker.classList.remove('show');
   if(time-lastUi>1000){syncUi();lastUi=time}
  }
- return {model,handle,render,catsCount:cats.length};
+ return {model,handle,render,catsCount:cats.length,kittenRig};
 }
