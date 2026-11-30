@@ -68,7 +68,8 @@ export function mountGames21({world,screen,cats,announce,burst,username,onResult
    const title=round?({cat_race:'🐱 ĐUA MÈO',boat:'⛵ ĐUA THUYỀN',fishing:'🎣 CÂU CÁ',flowers:'🌸 HÁI HOA',cooking:'🥐 NẤU ĂN',boss:'🦊 BOSS CÁO'}[round.type]):'🎮 TRÒ CHƠI LÀNG MÈO';
    board.replaceChildren();const heading=document.createElement('strong');heading.textContent=title+(round?' · '+sec(round.timeLeft)+'s':'');board.appendChild(heading);
    const rule=document.createElement('small');rule.textContent=round?round.rules:'!ruong vào rương · !quay nhận điểm · !bang xem Top 10';board.appendChild(rule);
-   if(round){const short=document.createElement('div');short.textContent=round.type==='boss'?'🦊 '+round.damage+'/'+round.target+' HP':'👥 '+round.players+' người · '+(round.leader[0]?.name||'Chờ người chơi')+(round.leader[0]?' '+round.leader[0].score+' điểm':'');board.appendChild(short)}
+   if(round){const short=document.createElement('div');short.textContent=round.type==='boss'?'🦊 '+round.damage+'/'+round.target+' HP':'👥 '+round.players+' người tham gia';board.appendChild(short);
+    if(round.leader.length){const podium=document.createElement('div');podium.className='v21-leaders-line';podium.textContent='🏅 '+round.leader.slice(0,3).map((p,i)=>(i+1)+'. '+clean(p.name).slice(0,12)+' '+p.score).join(' · ');board.appendChild(podium)}}
    section.querySelector('#v21-rules').textContent=round?'📖 LUẬT: '+round.rules:'📖 Chờ trận mới hoặc bấm thử một trò bên dưới.';
    section.querySelector('#v21-current').textContent=round?'⏳ '+sec(round.timeLeft)+' giây · '+round.players+' người chơi':'🌿 Không có vòng thi — làng vẫn hoạt động tự động';
    const top=section.querySelector('#v21-leaders');top.replaceChildren();const h=document.createElement('strong');h.textContent='🏆 TOP 10 ĐIỂM LÀNG';top.appendChild(h);
