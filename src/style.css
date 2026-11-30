@@ -200,3 +200,58 @@ body.overlay-mode .v21-game-popup{top:48%}
 @container(max-width:380px){.v21-game-hud .v21-leaders-line{font-size:8px}}
 
 #v21-wagers:not(:empty){padding:7px 9px;margin:6px 0;border:1px solid #b99b60;background:#3d3c31;border-radius:8px;color:#ffe9b6;font-size:10px;line-height:1.55}
+
+
+/* V2.2 LIVE-FIRST COMPOSITION — always inside the actual vertical capture.
+   Keep old systems updating, but prevent their crowded HUDs from covering play. */
+.screen.v22-active{container-type:inline-size}
+.screen.v22-active .hud,.screen.v22-active .v11-toast,.screen.v22-active .v11-race,
+.screen.v22-active .v11-guest-layer,.screen.v22-active .v12-notice,.screen.v22-active .v12-photo-frame,
+.screen.v22-active .events12-popup,.screen.v22-active .events12-hud,
+.screen.v22-active .p12-banner,.screen.v22-active .p12-viral,.screen.v22-active .v21-game-hud,
+.screen.v22-active .v21-game-popup{display:none!important}
+.v22-layer{position:absolute;inset:0;z-index:35;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:3.1% 3.2% 3.6%;overflow:hidden;color:#fff5db;text-shadow:0 2px 4px #132931aa;font-family:Nunito,system-ui,sans-serif}
+.v22-top{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+.v22-brand{text-align:center;font-size:clamp(12px,4.2cqw,24px);font-weight:900;letter-spacing:.6px;color:#fff4b9;background:#203c36ec;border:2px solid #cfe7bd;border-radius:12px;padding:4px}
+.v22-boss{background:#253c41f5;border:1px solid #f2be83;border-radius:10px;padding:5px 8px;font-weight:900;display:grid;grid-template-columns:1fr auto;gap:3px;font-size:clamp(10px,3cqw,17px)}
+.v22-boss #v22-boss-count{color:#ffb6a2}
+.v22-hp{grid-column:1/-1;height:clamp(9px,2.7cqw,17px);border:1px solid #ffd8ad;background:#412d35;border-radius:20px;overflow:hidden}
+.v22-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ed7b77,#ffbb75);transition:width .18s linear}
+.v22-timers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.v22-timers b{text-align:center;background:#183843e8;border:1px solid #9bd7e0;border-radius:8px;padding:5px 2px;font-size:clamp(9px,2.7cqw,15px);font-weight:900}
+.v22-center{min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.v22-center #v22-stage{display:block;width:100%;height:calc(100% - 39px);min-height:0;background:transparent;object-fit:fill;pointer-events:none}
+.v22-rule{flex:0 0 36px;text-align:center;background:#1b3e38f5;border:1px solid #bbe7bc;border-radius:9px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;overflow:hidden}
+.v22-rule strong{font-size:clamp(9px,2.9cqw,16px);line-height:1.2;color:#ffe39c}
+.v22-rule span{font-size:clamp(8px,2.45cqw,13px);line-height:1.15;color:#e0f9d6}
+.v22-chatbar{flex:0 0 auto;display:flex;flex-direction:column;gap:3px}
+.v22-miu{background:#fff1c8f2;color:#31424d;text-shadow:none;font-weight:900;border:2px solid #c2915b;border-radius:13px;padding:6px 8px;min-height:34px;font-size:clamp(10px,2.9cqw,16px);line-height:1.25;max-height:58px;overflow:hidden}
+.v22-quiz{background:#293b54f2;border:1px solid #d1c4fc;border-radius:8px;padding:5px 7px;font-size:clamp(9px,2.7cqw,15px);font-weight:800;min-height:27px;max-height:58px;overflow:hidden;line-height:1.2}
+.v22-top3{background:#26443bef;border:1px solid #e3d4a2;border-radius:8px;padding:5px 7px;font-size:clamp(9px,2.55cqw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe8ab}
+.v22-toast{position:absolute;z-index:36;left:5%;right:5%;top:37%;background:#613e48f6;border:3px solid #ffe4a2;border-radius:15px;color:#fffbee;font-size:clamp(15px,4.5cqw,26px);font-weight:900;text-align:center;padding:13px 8px;box-shadow:0 8px 22px #0008;opacity:0;transform:scale(.84);transition:opacity .17s,transform .17s;pointer-events:none}
+.v22-toast.show{opacity:1;transform:scale(1)}
+body.overlay-mode .v22-layer{padding-top:3.5%;padding-bottom:15%}
+body.overlay-mode .v22-layer .v22-rule{background:#203f3cee}
+.screen.privacy-names .v22-layer #v22-toast{visibility:hidden}
+.screen.privacy-names .v22-layer #v22-top3{visibility:hidden}
+.screen.privacy-names .v22-layer #v22-miu{font-size:0}
+.screen.privacy-names .v22-layer #v22-miu:after{content:"🎙️ Miu đang chào cả làng!";font-size:13px}
+.v22-qa{margin:14px 0;padding:11px 0;border-top:1px solid #687d68}
+.v22-qa summary{cursor:pointer;font-size:13px;font-weight:900;color:#fce3aa}
+.v22-qa p{font-size:11px;color:#c8dbce;line-height:1.4;margin:7px 0}
+.v22-qa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.panel .v22-qa-grid button{font-size:11px;margin:0;padding:7px 3px}
+@container(max-width:385px){
+ .v22-layer{gap:2px;padding:2% 2.5% 3%}
+ .v22-top{gap:2px}
+ .v22-brand{padding:3px}
+ .v22-boss{padding:4px 6px}
+ .v22-rule{flex-basis:30px}
+ .v22-center #v22-stage{height:calc(100% - 32px)}
+ .v22-miu{padding:4px 6px;min-height:27px}
+ .v22-quiz,.v22-top3{padding:4px 5px}
+}
+@media(max-height:680px){
+ body:not(.overlay-mode) .screen.v22-active .v22-layer{gap:2px}
+ body:not(.overlay-mode) .screen.v22-active .v22-toast{padding:6px}
+}
