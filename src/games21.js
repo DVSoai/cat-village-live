@@ -16,7 +16,7 @@ const limit=300;
 export class VillageGames21 {
  constructor({now=()=>Date.now(),random=Math.random,storage=null,onEvent=()=>{}}={}){this.now=now;this.random=random;this.storage=storage;this.onEvent=onEvent;
   let saved;try{saved=JSON.parse(storage?.getItem('catVillageGames21')||'null')}catch{}
-  this.data={...initial(),...(saved&&typeof saved==='object'?saved:{})};this.data.users=this.data.users&&typeof this.data.users==='object'?this.data.users:{};this.data.matches=Array.isArray(this.data.matches)?this.data.matches.slice(-20):[];
+  this.data={...initial(),...(saved&&typeof saved==='object'?saved:{})};this.data.users=Object.assign(Object.create(null),this.data.users&&typeof this.data.users==='object'?this.data.users:{});this.data.matches=Array.isArray(this.data.matches)?this.data.matches.slice(-20):[];
   this.round=null;this.cooldowns=new Map();this.chestEntries=new Set();this.nextSpin=new Map();this.lastDisplay='';this.save();}
  emit(type,data={}){this.onEvent({...data,type})}
  save(){try{this.storage?.setItem('catVillageGames21',JSON.stringify(this.data))}catch{}}
@@ -50,10 +50,10 @@ export class VillageGames21 {
   return action;
  }
  finish(externalWinner=0){const r=this.round;if(!r)return null;this.round=null;const players=[...r.participants.values()];let winners=[],reason='';
-  if(r.type==='cat_race'){const selected=externalWinner>=1&&externalWinner<=6?externalWinner:1;winners=players.filter(x=>x.choice===selected);for(const p of winners){const amount=p.stake?2*p.stake:25;this.award(p.name,amount,'đoán đúng mèo '+selected);this.user(p.name).catWins++}reason='Mèo số '+selected+' về đích'}
-  else if(r.type==='boat'){const byBoat=[1,2,3,4].map(id=>({id,score:players.filter(p=>p.choice===id).reduce((sum,p)=>sum+p.score,0)}));byBoat.sort((a,b)=>b.score-a.score||a.id-b.id);const winningBoat=byBoat[0].score?byBoat[0].id:1;winners=players.filter(p=>p.choice===winningBoat&&p.score>0);reason='Thuyền '+winningBoat+' thắng với '+byBoat[0].score+' lượt chèo';for(const p of winners){this.award(p.name,30+p.score*2,'đua thuyền');this.user(p.name).boatWins++}}
-  else if(r.type==='boss'){const success=r.damage>=r.target;winners=success?players:[];reason=success?'Đuổi cáo thành công!':'Cáo rút lui, chưa đủ lực!';if(success){this.data.totalBosses++;for(const p of winners){this.award(p.name,20+Math.round(p.score/2),'đánh boss');this.user(p.name).bossWins++}}}
-  else{const highest=Math.max(0,...players.map(x=>x.score));winners=highest?players.filter(x=>x.score===highest):[];reason=GAME_RULES21[r.type];for(const p of winners)this.award(p.name,45+Math.min(100,p.score),'quán quân '+r.type)}
+  if(r.type==='cat_race'){const selected=externalWinner>=1&&externalWinner<=6?externalWinner:1;winners=players.filter(x=>x.choice===selected);for(const p of winners){const amount=p.stake?2*p.stake:25;this.award(p.name,amount,'đoán đúng mèo '+selected);this.user(p.name).catWins++;this.user(p.name).wins++}reason='Mèo số '+selected+' về đích'}
+  else if(r.type==='boat'){const byBoat=[1,2,3,4].map(id=>({id,score:players.filter(p=>p.choice===id).reduce((sum,p)=>sum+p.score,0)}));byBoat.sort((a,b)=>b.score-a.score||a.id-b.id);const winningBoat=byBoat[0].score?byBoat[0].id:1;winners=players.filter(p=>p.choice===winningBoat&&p.score>0);reason='Thuyền '+winningBoat+' thắng với '+byBoat[0].score+' lượt chèo';for(const p of winners){this.award(p.name,30+p.score*2,'đua thuyền');this.user(p.name).boatWins++;this.user(p.name).wins++}}
+  else if(r.type==='boss'){const success=r.damage>=r.target;winners=success?players:[];reason=success?'Đuổi cáo thành công!':'Cáo rút lui, chưa đủ lực!';if(success){this.data.totalBosses++;for(const p of winners){this.award(p.name,20+Math.round(p.score/2),'đánh boss');this.user(p.name).bossWins++;this.user(p.name).wins++}}}
+  else{const highest=Math.max(0,...players.map(x=>x.score));winners=highest?players.filter(x=>x.score===highest):[];reason=({fishing:'Cá quý nhất',flowers:'Hái hoa nhiều nhất',cooking:'Đầu bếp nhiều sao nhất'})[r.type]||'Kết quả';for(const p of winners){this.award(p.name,45+Math.min(100,p.score),'quán quân '+r.type);this.user(p.name).wins++}}
   const result={type:r.type,winners:winners.map(x=>x.name),reason,participants:players.length,leader:players.sort((a,b)=>b.score-a.score).slice(0,5).map(x=>({name:x.name,score:x.score})),at:this.now()};
   this.data.totalRounds++;this.data.matches.push(result);this.data.matches=this.data.matches.slice(-20);this.emit('round_end',{...result,kind:result.type});this.save();return result
  }
