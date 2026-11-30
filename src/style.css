@@ -162,3 +162,26 @@ body.overlay-mode .v12-notice{top:43%}
  body.overlay-mode .v12-hud{bottom:25%}
  body.overlay-mode .events12-hud{bottom:22%}
 }
+
+
+/* V2.1 expansive village and participant-facing minigames */
+.v21-map-panel,.v21-games-panel{border-top:1px solid #59726a;margin-top:14px;padding-top:12px}
+.v21-map-panel h3,.v21-games-panel h3{font-size:15px;color:#fce6b8;margin:6px 0 8px}
+.v21-map-panel p,.v21-games-panel p{font-size:11px;line-height:1.5;color:#c6d2cc;margin:7px 0}
+.v21-map-tools,.v21-game-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.panel .v21-map-tools button,.panel .v21-game-buttons button{font-size:11px;padding:9px 4px;margin:0}
+.v21-district-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px;overflow-y:auto;gap:4px;margin-top:7px}
+.panel .v21-district-list button{font-size:10px;padding:7px 5px;margin:0;text-align:left;background:#344e45;color:#f7e9c7}
+.v21-game-hud{position:absolute;left:6%;right:6%;bottom:30%;z-index:12;pointer-events:none;border-radius:12px;padding:7px 10px;background:#1b3541e3;color:#fff8df;border:1px solid #eddaacba;box-shadow:0 4px 14px #0004;font-size:11px;text-align:center;line-height:1.3}
+.v21-game-hud strong{font-size:12px;display:block;color:#ffe5a8}
+.v21-game-hud small{display:block;font-size:10px;line-height:1.25;margin:3px auto}
+.v21-game-popup{position:absolute;left:8%;right:8%;top:51%;z-index:27;opacity:0;pointer-events:none;background:#3d3c55ee;border:2px solid #ffe59f;border-radius:13px;color:#fff8e9;text-align:center;font-size:13px;font-weight:900;padding:10px;transition:opacity .2s}
+.v21-game-popup.show{opacity:1}
+#v21-current,#v21-rules{padding:7px 9px;margin:7px 0;font-size:11px;border-radius:8px;background:#192f36;color:#ffedba}
+#v21-leaders{padding:9px 11px;border:1px solid #4d625c;background:#1b3434;border-radius:9px;font-size:11px;line-height:1.7;margin:8px 0}
+#v21-leaders strong{font-size:12px}
+#v21-leaders ol{padding-left:21px;margin:4px 0}
+.v21-game-buttons input{width:100%;margin:0!important;min-width:0;font-size:11px;padding:8px}
+@container(max-width:380px){.v21-game-hud{left:3%;right:3%;bottom:31%;padding:5px 7px;font-size:9px}.v21-game-hud strong{font-size:10px}.v21-game-hud small{font-size:8px}.v21-game-popup{font-size:10px}}
+body.overlay-mode .v21-game-hud{bottom:33%}
+body.overlay-mode .v21-game-popup{top:48%}
