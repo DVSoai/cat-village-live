@@ -6,6 +6,20 @@ Một thế giới làng mèo 3D isometric 9:16 cho TikTok LIVE: **20 mèo cư d
 
 **V2.0 Release Candidate ≠ LIVE đã nghiệm thu:** GitHub Actions có thể xác nhận test/build/deploy, nhưng 30 FPS thực tế, trình duyệt chạy 2 giờ và dữ liệu TikTok LIVE từ tài khoản Dev phải được thử trên máy phát. Không gọi V2.0 “production verified” cho đến khi hoàn thành các bước đó.
 
+## 📺 V2.2 — Sân chơi hiển thị THẬT trong LIVE 9:16
+
+**Vấn đề V2.1:** những chức năng quan trọng chủ yếu xuất hiện ở panel bên ngoài khung phát sóng. **V2.2 sửa bằng một overlay luôn hiển thị bên trong chính khung 9:16**, không phụ thuộc việc OBS có crop panel hay không.
+
+Khi mở demo, bạn thấy ngay **HP BOSS CÁO 400**, **3 đồng hồ**, **lưới đất Cam/Xanh**, **6 mèo chạy xuống đường đua 2 phút có chướng ngại**, **mèo con mang tên/avatar người xem**, **Miu trả lời và đố vui 5 phút/lần**, **luật một–hai dòng và Top 3**. Bản đồ 42×42 Three.js vẫn hoạt động phía sau; **168 ô đất InstancedMesh đổi màu thật** khi giao tranh.
+
+**Lệnh dành cho người xem:** bình luận bất kỳ để có mèo con mang tên; `!cam`/`!xanh` chọn đội; `!chon 1-6` chọn mèo đua; `!danh` đánh boss 12 HP miễn phí; `!banana` tạo vật cản miễn phí (mỗi người một lần/vòng); trả lời câu đố Miu trực tiếp trong chat. Like cho mèo con nhảy, follow được chào tên lớn, rose tô đất, quà lớn chiếm nhiều ô và gây sát thương, gift Banana/Chuối làm mèo dẫn đầu trượt. Hoàn toàn **có cách tham gia không trả tiền**.
+
+**Thử thấy ngay:** mở panel `📺 V2.2 — Thử HIỆU ỨNG ngay trong khung 9:16` và bấm lần lượt Chat, Like, Follow, Chiếm đất, Rose, Boss mèo, Đua, Chuối, Boss, Câu đố. **Phản hồi nhìn thấy trong khung video ở bên trái**, không chỉ là text ở panel.
+
+**Hiệu năng có giới hạn công khai:** lưu tối đa 1200 hồ sơ người xem và 800 mèo con tạm trong phiên, **chỉ vẽ 14 mèo con có tên/avatar cùng lúc và luân phiên** để giữ ngân sách FPS. Đây không phải hiển thị 800 model 3D cùng lúc. Voice Miu là **phản hồi mẫu có kiểm soát**, không phải AI chatbot hiểu mọi câu; TTS tiếng Việt chỉ bật khi chủ kênh chủ động bật và rate-limit 3,5 giây. Tất cả kết quả thắng/thua đều tính điểm và lưu localStorage; chưa phải server đa thiết bị.
+
+**Nguồn và GDD:** [LangMeo_GDD_v2.2.md](./LangMeo_GDD_v2.2.md). Ví dụ công khai từ [Livecade Territory War](https://github.com/livecade/territory-war-tiktok-live-game), [Livecade Tower War](https://livecade.itch.io/tower-war), [TT Interactive](https://wgmojo.gg/widgets/best-tiktok-live-games/), [TikFinity Event API](https://tikfinity.zerody.one/tiktok/obsoverlays). Không có số liệu kiểm chứng riêng về tỷ lệ giữ chân.
+
 ## 🗺️ V2.1 — Bản đồ lớn + Làng sống + Trò chơi có điểm
 
 - **Thế giới 42×42 (1.764 đơn vị²)**, mở rộng từ 24×26 (624 đơn vị²): lớn **2,83 lần** về diện tích. Có **13 khu**: nhà ở, chợ, ruộng, ao cá, bếp, xưởng, trường mèo, nhà thuốc, sân lễ hội, bến thuyền, đồi hoa, rừng tre, quảng trường. Mỗi khu có kiến trúc, đường, đèn và đồ đạc; hoa/cây tái sử dụng InstancedMesh.
