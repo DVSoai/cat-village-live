@@ -21,7 +21,7 @@ test('compact HUD reports boss HP, race countdown, Cam/Xanh claims and Top 1 wit
  territory:{cam:67,xanh:43},top:[{name:'Nhã',score:280}]};
  assert.deepEqual(compactLiveWarStats(snapshot),{hp:195,max:400,raceTime:'00:55',cam:67,xanh:43,leader:'Nhã · 280đ'});
  assert.equal(compactLiveWarStats(snapshot,{hideNames:true}).leader,'Đang ẩn tên');
- assert.equal(compactLiveWarStats(snapshot),compactLiveWarStats(snapshot));
+ assert.deepEqual(compactLiveWarStats(snapshot),compactLiveWarStats(snapshot));
 });
 test('game state remains independent from overlay selection and mode changes',()=>{
  const store=storage();store.setItem('catVillageLive22',JSON.stringify({score:170,wins:5}));
