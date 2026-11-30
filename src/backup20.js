@@ -1,7 +1,7 @@
 // V2.0-4 offline backup: whitelist public gameplay state only.
 // Never export TikTok session secrets, WebSocket credentials, browser storage wholesale.
 export const GAME_SAVE_KEYS=Object.freeze([
- 'catVillageV1','catVillageV11','catVillageRetention11','catVillageV12','catVillageEvents12','catVillageProgress12','catVillageGames21'
+ 'catVillageV1','catVillageV11','catVillageRetention11','catVillageV12','catVillageEvents12','catVillageProgress12','catVillageGames21','catVillageLive22'
 ]);
 export const BACKUP_SCHEMA='cat-village-live/v2';
 export const LATEST_BACKUP_KEY='catVillageLastBackup20';
