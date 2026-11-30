@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {Progress12,FLOWERS,FISH,DISHES,DECOR,levelForXp} from '../src/progress12.js';
+function setup(){let time=1000,notes=[],storage=new Map();const create=()=>new Progress12({now:()=>time,onEffect:e=>notes.push(e),storage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});return {create,notes,storage}}
+test('village level 1 through 10 has ten gates',()=>{assert.equal(levelForXp(0),1);assert.equal(levelForXp(50),2);assert.equal(levelForXp(2400),10);assert.equal(levelForXp(100000),10)});
+test('add XP increments levels and gives credits to all',()=>{const s=setup(),p=s.create();p.addXp(300,'Lan');assert.equal(p.data.level,4);assert.equal(p.data.coins,300);assert.ok(s.notes.some(x=>x.type==='level_up'&&x.level===4))});
+test('collectible sets have precisely 12 flowers 8 fish 10 foods',()=>{assert.equal(FLOWERS.length,12);assert.equal(FISH.length,8);assert.equal(DISHES.length,10)});
+test('unique collection emits event once and saves user',()=>{const s=setup(),p=s.create();assert.equal(p.collect('flower',2,'Lan'),true);assert.equal(p.collect('flower',2,'Lan'),false);assert.ok(s.notes.find(e=>e.type==='collection'&&e.by==='Lan'&&e.name==='Hướng Dương'));assert.equal(s.create().data.collections.flower.length,1)});
+test('free participation can grow flowers and catch fish',()=>{const s=setup(),p=s.create();p.activity('fish','An');p.activity('flower','An');assert.equal(p.data.fish,1);assert.equal(p.data.flowers,1);assert.equal(p.data.collections.fish.length,1)});
+test('three milestones issue achievements and bonus',()=>{const s=setup(),p=s.create();p.activity('harvest','An',100);p.activity('fish','An',50);p.activity('flower','An',200);assert.equal(p.data.achievements.length,3);assert.equal(s.notes.filter(x=>x.type==='achievement').length,3)});
+test('buy decoration spends earned points, preserves creator',()=>{const s=setup(),p=s.create();p.addXp(100,'Lan');assert.equal(p.buy('bench','Hoa'),true);assert.equal(p.data.coins,0);assert.equal(s.create().data.decor[0].by,'Hoa')});
+test('cannot buy without enough credits or unknown id',()=>{const s=setup(),p=s.create();assert.equal(p.buy(DECOR[0].id,'Lan'),false);assert.equal(p.buy('invalid','Lan'),false)});
+test('member name like __proto__ never mutates object prototype',()=>{const s=setup(),p=s.create();p.addXp(5,'__proto__');assert.equal(Object.getPrototypeOf(p.data.contributors),Object.prototype);assert.ok(p.top().length===1)});
