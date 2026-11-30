@@ -6,7 +6,7 @@ const boxGeo=new THREE.BoxGeometry(1,1,1),orbGeo=new THREE.SphereGeometry(1,8,6)
 function add(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
 const timer=t=>{const s=Math.max(0,Math.ceil(t/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const safe=s=>String(s||'').replace(/[<>]/g,'').slice(0,80);
-export function mountEvents12({world,screen,cats,announce,burst,username}){
+export function mountEvents12({world,screen,cats,announce,burst,username,onEvent=()=>{}}){
  const panel=document.querySelector('.panel'),section=document.createElement('section');section.className='events12-panel';
  section.innerHTML='<h3>🎪 V1.2-2 — Sự kiện & mini-game</h3><p id="events12-status">Đang khởi động…</p><p id="events12-weather"></p><div class="events12-buttons"><button data-mini="boat">⛵ Thử đua thuyền</button><button data-mini="fishing">🎣 Thử câu cá</button><button data-mini="flowers">🌼 Thử hái hoa</button><button id="events12-chest">🎁 Thử mở rương</button><button id="events12-festival">🏮 Thử Trung Thu</button><button id="events12-rain">🌧️ Chuyển thời tiết</button></div><p class="events12-hint">Chat: !thuyen 1-4 · cau · giat · !hoa · !trungthu. Không yêu cầu quà tặng để tham gia.</p>';
  panel.appendChild(section);
@@ -26,6 +26,7 @@ export function mountEvents12({world,screen,cats,announce,burst,username}){
  const rainbow=new THREE.Group();world.add(rainbow);rainbow.visible=false;rainbow.position.set(0,3,-7);const rainbowColors=['#f38a88','#ffe7a3','#a5df9f','#91c8f2','#c4acf3'];for(let i=0;i<5;i++){const line=new THREE.Mesh(new THREE.TorusGeometry(4.2+i*.2,.085,5,40,Math.PI),new THREE.MeshBasicMaterial({color:rainbowColors[i]}));line.rotation.z=0;rainbow.add(line)}
  function pop(text){notice.textContent=text;noticeUntil=performance.now()+5000;notice.classList.add('show');announce(text)}
  const model=new Events12({storage:localStorage,onEffect:e=>{
+  onEvent(e);
   if(e.type==='mini_start'){pop(({boat:'⛵ ĐUA THUYỀN! Gõ !thuyen 1-4',fishing:'🎣 THI CÂU CÁ! Gõ cau rồi giat',flowers:'🌸 THI HÁI HOA! Gõ !hoa'})[e.kind]);burst(0,0,'🏁',12)}
   if(e.type==='mini_end'){pop('🏆 '+e.winner+' thắng '+({boat:'đua thuyền',fishing:'thi câu cá',flowers:'thi hái hoa'})[e.kind]+'! '+e.detail);burst(0,0,'🏆',16)}
   if(e.type==='chest_open'){pop('🎁 RƯƠNG BÍ ẨN MỞ RA: '+e.prize+'!');burst(0,0,'✨',24)}
