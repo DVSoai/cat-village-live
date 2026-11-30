@@ -9,7 +9,8 @@ const MAX_BYTES=2_000_000;
 export function validateBackup(data){
  if(!data||typeof data!=='object'||data.schema!==BACKUP_SCHEMA||!data.saves||typeof data.saves!=='object'||Array.isArray(data.saves))throw Error('Bản sao lưu không đúng định dạng Cat Village V2');
  const keys=Object.keys(data.saves);if(keys.length<1||keys.some(x=>!GAME_SAVE_KEYS.includes(x)))throw Error('Bản sao lưu có key không hợp lệ');
- for(const key of keys){const value=data.saves[key];if(typeof value!=='string'||value.length>MAX_BYTES)throw Error('Dữ liệu quá lớn hoặc sai định dạng');const parsed=JSON.parse(value);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Lưu game phải là object JSON')}
+ function assertSafeTree(value,depth=0,counter={n:0}){if(++counter.n>20000||depth>24)throw Error('Bản sao lưu quá phức tạp');if(!value||typeof value!=='object')return;for(const k of Object.keys(value)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Key dữ liệu không an toàn');assertSafeTree(value[k],depth+1,counter)}}
+ for(const key of keys){const value=data.saves[key];if(typeof value!=='string'||value.length>MAX_BYTES)throw Error('Dữ liệu quá lớn hoặc sai định dạng');const parsed=JSON.parse(value);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Lưu game phải là object JSON');assertSafeTree(parsed)}
  return true;
 }
 export function makeBackup(storage,{now=()=>Date.now()}={}){
