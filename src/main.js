@@ -24,9 +24,9 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('catVillageV1')||'{}')}ca
 const state={flowers:saved.flowers||0,hearts:saved.hearts||0,fish:saved.fish||0,visits:saved.visits||0,visitors:saved.visitors||{},clock:saved.clock??.28,night:!!saved.night};
 const persist=()=>localStorage.setItem('catVillageV1',JSON.stringify(state));
 const hud=()=>{for(const k of ['flowers','hearts','fish','visits'])document.getElementById(k).textContent=state[k]};hud();
-const scene=new THREE.Scene();scene.background=new THREE.Color('#c9e7eb');scene.fog=new THREE.Fog('#c9e7eb',27,55);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c9e7eb');scene.fog=new THREE.Fog('#c9e7eb',45,110);
 const camera=new THREE.OrthographicCamera(-9.2,9.2,16.36,-16.36,.1,120);camera.position.set(21,29,29);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;screen.insertBefore(renderer.domElement,screen.firstChild);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;screen.insertBefore(renderer.domElement,screen.firstChild);
 const hemi=new THREE.HemisphereLight(0xeaffec,0x789278,2.35);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffecb0,3);sun.position.set(-9,19,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-23;sun.shadow.camera.right=23;sun.shadow.camera.top=23;sun.shadow.camera.bottom=-23;sun.shadow.normalBias=.03;scene.add(sun);
 const world=new THREE.Group();scene.add(world);
