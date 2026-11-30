@@ -2,15 +2,15 @@
 // These are anchor points, not new persistent cats. Each of 20 named residents keeps
 // its existing 3D movement root and task identifiers.
 export const CAREERS=[
- ['farmer',[-6.8,6.3]],['fisher',[6.6,6.8]],['baker',[-3.2,-6.1]],
- ['tailor',[3.4,-3.55]],['night-watch',[0,0]],['flower-grower',[-8.8,10.3]],
- ['musician',[2.5,2.4]],['storyteller',[-6.4,-7]],['woodworker',[4.5,-6]],
- ['herbalist',[-8.8,10.3]],['milk-helper',[-3.2,-6.1]],['tea-host',[8.5,-9.5]],
- ['cook',[-3.2,-6.1]],['lantern-keeper',[0,0]],['courier',[0,0]],
- ['shopkeeper',[8.5,-9.5]],['flower-vendor',[8.5,-9.5]],['librarian',[-6.4,-7]],
- ['festival-greeter',[3.1,1.1]],['boat-racer',[8.1,9.7]]
+ ['farmer',[-15,5]],['fisher',[8,8]],['baker',[-4,-10]],
+ ['tailor',[15,-3]],['night-watch',[0,0]],['flower-grower',[-17,19]],
+ ['musician',[3,2]],['storyteller',[-14,-13]],['woodworker',[15,-3]],
+ ['herbalist',[-3,15]],['milk-helper',[-4,-10]],['tea-host',[9,-13]],
+ ['cook',[-4,-10]],['lantern-keeper',[3,2]],['courier',[0,0]],
+ ['shopkeeper',[9,-13]],['flower-vendor',[9,-13]],['librarian',[-13,15]],
+ ['festival-greeter',[3,2]],['boat-racer',[15,15]]
 ];
-const REST=[-6.4,-7],PLAZA=[0,0],FOOD=[-3.2,-6.1],GROVE=[-8.8,10.3];
+const REST=[-14,-13],PLAZA=[0,0],FOOD=[-4,-10],GROVE=[-17,19];
 export const CAT_PERIOD_MS=45000;
 export function deriveCatAgenda(index,{hour=12,weather='sun',zones=[]}={}){
  if(!Number.isInteger(index)||index<0||index>=20)return null;
