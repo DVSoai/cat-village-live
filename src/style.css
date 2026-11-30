@@ -193,3 +193,8 @@ body.overlay-mode .v21-game-popup{top:48%}
 @media(max-width:850px){
  body:not(.overlay-mode) .screen{width:min(540px,95vw);max-height:none;aspect-ratio:9/16}
 }
+
+.v21-game-hud .v21-leaders-line{font-size:10px;line-height:1.2;margin-top:2px;color:#ffe59e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen.privacy-names .v21-game-hud .v21-leaders-line{display:none}
+.screen.privacy-names .v21-game-popup{visibility:hidden!important}
+@container(max-width:380px){.v21-game-hud .v21-leaders-line{font-size:8px}}
