@@ -10,23 +10,23 @@ export const CAT_ROSTER = Object.freeze([
  {name:'Mít',breed:'Golden Farmer',coat:'#dba052',under:'#f3dfc0',accent:'#b96f36',eyes:'#7ba858',pattern:'tabby',job:'farm',size:1.02,tail:1.02,ears:1.0,personality:'Ấm áp, siêng làm ruộng'},
  {name:'Mơ',breed:'Gray Tabby Fisher',coat:'#9f9a94',under:'#e5dacb',accent:'#676a6b',eyes:'#bd9454',pattern:'tabby',job:'fish',size:.99,tail:1.1,ears:1.06,personality:'Hiếu kỳ, thích câu cá'},
  {name:'Muối',breed:'Orange-White Baker',coat:'#d99968',under:'#fff2df',accent:'#b87a47',eyes:'#b99a53',pattern:'bicolor',job:'kitchen',size:.97,tail:.94,ears:1.02,personality:'Thân thiện, làm bánh'},
- {name:'Ông Râu',breed:'White Tailor',coat:'#f3eee3',under:'#ffffff',accent:'#d8d8d7',eyes:'#8dbad1',pattern:'solid',job:'rest',size:1.02,tail:1.12,ears:.96,personality:'Thanh lịch, biết may vá'},
- {name:'Bông',breed:'Black Night Watch',coat:'#272b34',under:'#52555c',accent:'#171c23',eyes:'#b8c45b',pattern:'solid',job:'fish',size:1.04,tail:1.1,ears:1.12,personality:'Thông minh, gác đêm'},
- {name:'Nếp',breed:'Calico Flower Grower',coat:'#e7d7be',under:'#fff2e1',accent:'#b45d37',eyes:'#cb9a56',pattern:'calico',job:'fish',size:.91,tail:1.05,ears:.95,personality:'Năng động, trồng hoa'},
- {name:'Đốm',breed:'Siamese Musician',coat:'#dfc7a2',under:'#ede2d0',accent:'#62473f',eyes:'#76abd3',pattern:'point',job:'fish',size:1.01,tail:.95,ears:1.22,personality:'Tỉnh táo, thích âm nhạc'},
- {name:'Gạo',breed:'Persian Longhair Storyteller',coat:'#e9decd',under:'#fff9ee',accent:'#c6bba9',eyes:'#b4b98f',pattern:'silver',job:'kitchen',size:1.16,tail:1.32,ears:.82,fluffy:true,personality:'Điềm tĩnh, kể chuyện'},
+ {name:'Ông Râu',breed:'White Tailor',coat:'#f3eee3',under:'#ffffff',accent:'#d8d8d7',eyes:'#8dbad1',pattern:'solid',job:'build',size:1.02,tail:1.12,ears:.96,personality:'Thanh lịch, biết may vá'},
+ {name:'Bông',breed:'Black Night Watch',coat:'#272b34',under:'#52555c',accent:'#171c23',eyes:'#b8c45b',pattern:'solid',job:'wander',size:1.04,tail:1.1,ears:1.12,personality:'Thông minh, gác đêm'},
+ {name:'Nếp',breed:'Calico Flower Grower',coat:'#e7d7be',under:'#fff2e1',accent:'#b45d37',eyes:'#cb9a56',pattern:'calico',job:'farm',size:.91,tail:1.05,ears:.95,personality:'Năng động, trồng hoa'},
+ {name:'Đốm',breed:'Siamese Musician',coat:'#dfc7a2',under:'#ede2d0',accent:'#62473f',eyes:'#76abd3',pattern:'point',job:'play',size:1.01,tail:.95,ears:1.22,personality:'Tỉnh táo, thích âm nhạc'},
+ {name:'Gạo',breed:'Persian Longhair Storyteller',coat:'#e9decd',under:'#fff9ee',accent:'#c6bba9',eyes:'#b4b98f',pattern:'silver',job:'rest',size:1.16,tail:1.32,ears:.82,fluffy:true,personality:'Điềm tĩnh, kể chuyện'},
  {name:'Vừng',breed:'Brown Mackerel Woodworker',coat:'#9e7d54',under:'#d9c39d',accent:'#503c2c',eyes:'#a3b15c',pattern:'tabby',job:'build',size:1.1,tail:1.14,ears:1.0,personality:'Chăm chỉ, thợ gỗ'},
- {name:'Bơ',breed:'Tortoiseshell Herbalist',coat:'#493d36',under:'#b18b66',accent:'#d19352',eyes:'#c99756',pattern:'tortie',job:'kitchen',size:.92,tail:1.07,ears:1.03,personality:'Mạnh mẽ, thảo dược'},
- {name:'Na',breed:'Milk Cat Tuxedo',coat:'#383d44',under:'#f3f0e8',accent:'#262933',eyes:'#9abb70',pattern:'tuxedo',job:'play',size:.94,tail:1.02,ears:1.02,personality:'Tinh nghịch, giúp quán sữa'},
- {name:'Kem',breed:'Silver Shaded Tea Host',coat:'#c6c7c4',under:'#f8f4e9',accent:'#9eabae',eyes:'#a1bc90',pattern:'silver',job:'play',size:1.0,tail:1.22,ears:.94,fluffy:true,personality:'Duyên dáng, pha trà'},
- {name:'Sữa',breed:'Cream Tabby Cook',coat:'#e8c693',under:'#fff0d5',accent:'#cba36e',eyes:'#c89a54',pattern:'tabby',job:'play',size:1.1,tail:.96,ears:.91,personality:'Hiền lành, đầu bếp'},
- {name:'Tiêu',breed:'Black Smoke Lantern Keeper',coat:'#44454a',under:'#aaa6a2',accent:'#27292e',eyes:'#d7b16b',pattern:'smoke',job:'play',size:1.09,tail:1.24,ears:1.01,fluffy:true,personality:'Bí ẩn, trông đèn'},
- {name:'Mận',breed:'White-Ginger Courier',coat:'#e5d9c9',under:'#fff9ec',accent:'#cf884f',eyes:'#b19d5b',pattern:'bicolor',job:'rest',size:.98,tail:1.1,ears:1.07,personality:'Nhanh nhẹn, đưa thư'},
- {name:'Sấu',breed:'Blue-Gray British Shorthair',coat:'#8d989e',under:'#c5c9c7',accent:'#687781',eyes:'#d9a25d',pattern:'solid',job:'rest',size:1.22,tail:.82,ears:.8,personality:'Điềm đạm, giữ chợ'},
- {name:'Cốm',breed:'Tortie-White Flower Vendor',coat:'#68605a',under:'#faf0e3',accent:'#c48353',eyes:'#d6a46d',pattern:'calico',job:'build',size:.92,tail:1.08,ears:1.08,personality:'Nhiệt tình, bán hoa'},
- {name:'Tôm',breed:'Lynx-Point Librarian',coat:'#ddd0be',under:'#f4ebdb',accent:'#8c7770',eyes:'#80b2df',pattern:'point',job:'build',size:.95,tail:1.14,ears:1.12,personality:'Quan sát giỏi, thủ thư'},
- {name:'Gừng',breed:'Fluffy Ragdoll Festival Greeter',coat:'#e8dbcd',under:'#fef3e8',accent:'#9c8b83',eyes:'#82b5d6',pattern:'point',job:'wander',size:1.19,tail:1.34,ears:.96,fluffy:true,personality:'Thân thiện, đón hội'},
- {name:'Lạc',breed:'Dark Classic Tabby Boat Racer',coat:'#75664b',under:'#c0a982',accent:'#37392f',eyes:'#91a469',pattern:'classic',job:'wander',size:1.08,tail:1.0,ears:1.0,personality:'Ưa phiêu lưu, đua thuyền'}
+ {name:'Bơ',breed:'Tortoiseshell Herbalist',coat:'#493d36',under:'#b18b66',accent:'#d19352',eyes:'#c99756',pattern:'tortie',job:'farm',size:.92,tail:1.07,ears:1.03,personality:'Mạnh mẽ, thảo dược'},
+ {name:'Na',breed:'Milk Cat Tuxedo',coat:'#383d44',under:'#f3f0e8',accent:'#262933',eyes:'#9abb70',pattern:'tuxedo',job:'kitchen',size:.94,tail:1.02,ears:1.02,personality:'Tinh nghịch, giúp quán sữa'},
+ {name:'Kem',breed:'Silver Shaded Tea Host',coat:'#c6c7c4',under:'#f8f4e9',accent:'#9eabae',eyes:'#a1bc90',pattern:'silver',job:'kitchen',size:1.0,tail:1.22,ears:.94,fluffy:true,personality:'Duyên dáng, pha trà'},
+ {name:'Sữa',breed:'Cream Tabby Cook',coat:'#e8c693',under:'#fff0d5',accent:'#cba36e',eyes:'#c89a54',pattern:'tabby',job:'kitchen',size:1.1,tail:.96,ears:.91,personality:'Hiền lành, đầu bếp'},
+ {name:'Tiêu',breed:'Black Smoke Lantern Keeper',coat:'#44454a',under:'#aaa6a2',accent:'#27292e',eyes:'#d7b16b',pattern:'smoke',job:'wander',size:1.09,tail:1.24,ears:1.01,fluffy:true,personality:'Bí ẩn, trông đèn'},
+ {name:'Mận',breed:'White-Ginger Courier',coat:'#e5d9c9',under:'#fff9ec',accent:'#cf884f',eyes:'#b19d5b',pattern:'bicolor',job:'wander',size:.98,tail:1.1,ears:1.07,personality:'Nhanh nhẹn, đưa thư'},
+ {name:'Sấu',breed:'Blue-Gray British Shorthair',coat:'#8d989e',under:'#c5c9c7',accent:'#687781',eyes:'#d9a25d',pattern:'solid',job:'build',size:1.22,tail:.82,ears:.8,personality:'Điềm đạm, giữ chợ'},
+ {name:'Cốm',breed:'Tortie-White Flower Vendor',coat:'#68605a',under:'#faf0e3',accent:'#c48353',eyes:'#d6a46d',pattern:'calico',job:'farm',size:.92,tail:1.08,ears:1.08,personality:'Nhiệt tình, bán hoa'},
+ {name:'Tôm',breed:'Lynx-Point Librarian',coat:'#ddd0be',under:'#f4ebdb',accent:'#8c7770',eyes:'#80b2df',pattern:'point',job:'rest',size:.95,tail:1.14,ears:1.12,personality:'Quan sát giỏi, thủ thư'},
+ {name:'Gừng',breed:'Fluffy Ragdoll Festival Greeter',coat:'#e8dbcd',under:'#fef3e8',accent:'#9c8b83',eyes:'#82b5d6',pattern:'point',job:'play',size:1.19,tail:1.34,ears:.96,fluffy:true,personality:'Thân thiện, đón hội'},
+ {name:'Lạc',breed:'Dark Classic Tabby Boat Racer',coat:'#75664b',under:'#c0a982',accent:'#37392f',eyes:'#91a469',pattern:'classic',job:'fish',size:1.08,tail:1.0,ears:1.0,personality:'Ưa phiêu lưu, đua thuyền'}
 ]);
 export const KITTEN_PROFILE={name:'Mèo Con',breed:'Orange-White Kitten',coat:'#e6b783',under:'#fff5e5',accent:'#cf8852',eyes:'#9baa78',pattern:'bicolor',size:.57,tail:.85,ears:1.28,personality:'Tò mò, học việc'};
 export const CAT_ACTIONS=['walk','run','sit','lie','sleep','groom','stretch','jump','idle'];
@@ -116,16 +116,17 @@ export function createCatRig(profile,{kitten=false}={}){
  tailRoot.rotation.x=.4;
  const scale=spec.size||1;root.scale.setScalar(scale);
  let last={x:0,z:0,initialized:false},action='idle',actionUntil=0,mood='happy',specialUntil=0;
- const homeEyes=eyes.map(e=>e.scale.y);
+ let moodOverride=null,overrideUntil=0;
  const rig={
   root,bodyPivot,headJoint,ears,eyes,tail,legs,mouth,profile:spec,
   get action(){return action},get mood(){return mood},
   play(next,duration=2500,now=performance.now()){if(CAT_ACTIONS.includes(next)){action=next;actionUntil=now+duration;specialUntil=actionUntil}},
+  react(next,duration=1700,now=performance.now()){if(CAT_MOODS.includes(next)){moodOverride=next;overrideUntil=now+duration}},
   animate(now,dt,position,{night=false,stats=null,racing=false}={}){
    const x=position.x,z=position.z;
    const delta=last.initialized?Math.hypot(x-last.x,z-last.z):0;last={x,z,initialized:true};
    const hunger=stats?.hunger??80,joy=stats?.joy??80,safety=stats?.safety??80;
-   mood=night?'sleepy':hunger<25?'hungry':joy<25?'sad':safety<25?'surprised':hunger<43?'tired':'happy';
+   mood=now<overrideUntil?moodOverride:night?'sleepy':hunger<25?'hungry':joy<25?'sad':safety<25?'surprised':hunger<43?'tired':'happy';
    const moving=racing||delta>.0032,fast=racing||delta>.018;
    if(now>=specialUntil){const slot=Math.floor((now/1000+spec.size*23)/9);action=moving?(fast?'run':'walk'):night?'sleep':slot%7===0?'groom':slot%7===2?'stretch':slot%7===4?'sit':slot%7===6?'lie':'idle'}
    const walk=action==='walk'||action==='run',speed=action==='run'?14:9,t=now*.001;
