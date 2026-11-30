@@ -185,3 +185,11 @@ body.overlay-mode .v12-notice{top:43%}
 @container(max-width:380px){.v21-game-hud{left:3%;right:3%;bottom:31%;padding:5px 7px;font-size:9px}.v21-game-hud strong{font-size:10px}.v21-game-hud small{font-size:8px}.v21-game-popup{font-size:10px}}
 body.overlay-mode .v21-game-hud{bottom:33%}
 body.overlay-mode .v21-game-popup{top:48%}
+
+/* V2.1 final: a short OBS/operator monitor must never squash the 9:16 canvas. */
+@media(min-width:851px){
+ body:not(.overlay-mode) .screen{width:min(540px,95vw,calc((100dvh - 40px)*9/16));max-height:none;aspect-ratio:9/16}
+}
+@media(max-width:850px){
+ body:not(.overlay-mode) .screen{width:min(540px,95vw);max-height:none;aspect-ratio:9/16}
+}
