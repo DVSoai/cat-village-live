@@ -43,3 +43,15 @@ test('events carry distinct type and game kind to the LIVE HUD',()=>{
  g.finish();assert.equal(h.events.at(-1).type,'round_end');assert.equal(h.events.at(-1).kind,'cooking');
 });
 test('all six competition kinds have visible on-screen rules',()=>{assert.deepEqual(GAME_TYPES21,['cat_race','boat','fishing','flowers','cooking','boss']);assert.ok(GAME_TYPES21.every(k=>GAME_RULES21[k].startsWith('!')))});
+
+test('ordinary care comments do not turn spectators into game entrants',()=>{
+ const h=harness(),g=h.create();g.start('cooking');
+ assert.equal(g.command('Lan','!an'),null);
+ assert.equal(g.command('Binh','!vuot'),null);
+ assert.equal(g.snapshot().round.players,0);
+});
+test('profile state stays bounded during high viewer churn',()=>{
+ const h=harness(),g=h.create();
+ for(let i=0;i<1010;i++)g.user('Nguoi'+i);
+ assert.ok(Object.keys(g.data.users).length<=1000);
+});
