@@ -6,6 +6,17 @@ Một thế giới làng mèo 3D isometric 9:16 cho TikTok LIVE: **20 mèo cư d
 
 **V2.0 Release Candidate ≠ LIVE đã nghiệm thu:** GitHub Actions có thể xác nhận test/build/deploy, nhưng 30 FPS thực tế, trình duyệt chạy 2 giờ và dữ liệu TikTok LIVE từ tài khoản Dev phải được thử trên máy phát. Không gọi V2.0 “production verified” cho đến khi hoàn thành các bước đó.
 
+## 🗺️ V2.1 — Bản đồ lớn + Làng sống + Trò chơi có điểm
+
+- **Thế giới 42×42 (1.764 đơn vị²)**, mở rộng từ 24×26 (624 đơn vị²): lớn **2,83 lần** về diện tích. Có **13 khu**: nhà ở, chợ, ruộng, ao cá, bếp, xưởng, trường mèo, nhà thuốc, sân lễ hội, bến thuyền, đồi hoa, rừng tre, quảng trường. Mỗi khu có kiến trúc, đường, đèn và đồ đạc; hoa/cây tái sử dụng InstancedMesh.
+- Kéo chuột hoặc vuốt trên khung game để **di chuyển camera**, cuộn để **zoom**, nhấp đúp để xem toàn cảnh; trong bảng điều khiển có **13 nút chọn khu**. Người xem có thể chat `!tham cho`, `!tham ruong`, `!tham ben`, `!tham truong`, `!tham ho`, `!tham hoa`, `!tham tre` hoặc `!dung gieng`, `!dung ca`, `!dung ghe` để tương tác.
+- **20 nghề** làm việc theo lịch 45 giây ở đúng các khu; đồ nghề động cho nông dân, thợ câu, nướng bánh, may, nhạc công, nhà thuốc, chợ, thư viện, đua thuyền và gác đêm. Mèo con & khách tạm giữ nguyên; thêm **mèo hoang không thường trú** thỉnh thoảng đi lạc.
+- **Trò chơi chat có luật, điểm, kết quả và Top 10 lưu qua phiên:** `!chon 1-6` / `!cuoc 1 10` (dự đoán bằng điểm miễn phí), `!thuyen 1-4` + `!cheo`, `!cau` + `!giat`, `!hoa` / `!hai`, `!nau`, `!danh`, `!ruong`, `!quay`, `!bang`. Bảng điều khiển cho chủ kênh có nút mở từng trò để kiểm tra; trong khung LIVE có luật và đồng hồ.
+- **Điểm dự đoán là điểm ảo miễn phí**, không mua bằng TikTok coin, không thể đổi sang tiền, hàng hóa hoặc phần thưởng giá trị thực. Mọi trò có lệnh tham gia miễn phí; không bắt buộc dùng điểm dự đoán.
+- Tiến độ game V2.1 lưu ở `catVillageGames21`, được đưa vào sao lưu JSON V2.0. **LocalStorage không đồng bộ giữa các trình duyệt**; LIVE nhiều máy cần một backend trước khi vận hành chuyên nghiệp.
+
+**GDD mới:** [LangMeo_GDD_v2.1.md](./LangMeo_GDD_v2.1.md). Kết quả CI không chứng minh game đạt 30 FPS: Dev vẫn cần đo trên GPU và kiểm tra 5 phút trực quan với TikTok overlay.
+
 ## Phát LIVE trong 8 bước
 
 1. **Chuẩn bị máy:** PC có GPU + trình duyệt Chrome/Edge cập nhật, OBS hoặc TikTok LIVE Studio. Đặt output dọc **1080×1920** ở OBS / Studio; dùng 30 FPS đầu ra ban đầu.
