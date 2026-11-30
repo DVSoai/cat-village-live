@@ -10,6 +10,8 @@ import { mountProgress12 } from './progress12-scene.js';
 import {upgradeResidentCats,animateResidentCats,CAT_ROSTER} from './cat-rig.js';
 import {mountCatReview} from './cat-review.js';
 import {AdaptiveQuality,clampCatPosition} from './performance20.js';
+import {CareerScheduler} from './careers20.js';
+const career20=new CareerScheduler();
 let catReview=null;
 let progress12=null;
 let events12=null;
@@ -104,6 +106,7 @@ let last=performance.now(),elapsed=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;const sample=governor.sample(now);if(sample){lastReportedFps=sample.fps;const w=screen.clientWidth,h=screen.clientHeight;perf.textContent='FPS đo: '+sample.fps.toFixed(1)+' (thấp nhất '+sample.minObserved.toFixed(1)+') · '+w+'×'+h+' · '+(Math.abs(w/h-9/16)<.004?'9:16':'Sai tỷ lệ')+' · '+renderer.info.render.calls+' draw calls · DPR '+sample.dpr.toFixed(2);if(sample.changed){quality=sample.dpr;renderer.setPixelRatio(quality);resize()}renderer.shadowMap.enabled=quality>=.95}state.clock=(state.clock+dt/(30*60))%1;const hour=Math.floor(state.clock*24),minute=Math.floor(state.clock*1440)%60,night=state.night||hour>=19||hour<6;
 sun.intensity=THREE.MathUtils.lerp(sun.intensity,night?.55:3,dt*2);hemi.intensity=THREE.MathUtils.lerp(hemi.intensity,night?.9:2.35,dt*2);scene.background.set(night?'#3b5667':'#c9e7eb');scene.fog.color.set(night?'#3b5667':'#c9e7eb');
 const clockText=(night?'🌙':'☀️')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'<br>🐱 20 cư dân';if(clockText!==lastClock){document.getElementById('clock').innerHTML=clockText;lastClock=clockText;}
+career20.tick(cats,{hour,weather:events12?.model?.weather||'sun',zones:v12?.model?.data?.unlocks||[],racing:village11?.village?.data?.race?.phase==='running',paused:window.__catVillageOperator20?.paused});
 for(const c of cats){clampCatPosition(c.group.position);if(v11RaceMove(c,now))continue;c.waiting-=dt;if(c.waiting<=0){const v=c.target.clone().sub(c.group.position);v.y=0;if(v.length()<.22){c.target.set(c.zone[0]+(Math.random()-.5)*c.zone[2]*2,0,c.zone[1]+(Math.random()-.5)*c.zone[3]*2);c.waiting=.8+Math.random()*3}else{v.normalize();c.group.position.addScaledVector(v,dt*c.speed*(night?.45:1)*(retentionModel?.data?.stats?.hunger<25?.5:1));c.group.rotation.y=Math.atan2(v.x,v.z);c.group.position.y=Math.sin(elapsed*12+c.phase)*.035}}else c.group.position.y=Math.sin(elapsed*2+c.phase)*.015;if(now<festivalUntil)c.group.position.y+=Math.max(0,Math.sin(elapsed*8+c.phase))*.13;clampCatPosition(c.group.position)}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.y+=dt*.8;p.x+=p.drift*dt;vector.set(p.x,p.y,p.z).project(camera);p.div.style.left=((vector.x+1)/2*screen.clientWidth)+'px';p.div.style.top=((-vector.y+1)/2*screen.clientHeight)+'px';p.div.style.opacity=Math.min(1,p.life);if(p.life<=0){p.div.remove();particles.splice(i,1)}}
 v11Render(now,dt);retentionRender(now,dt);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt);progress12?.render(now,dt,hour,retentionModel?.snapshot());animateResidentCats(cats,now,dt,{night,stats:retentionModel?.data?.stats,race:village11?.village?.data?.race?.phase==='running',detail:camera.zoom>1.6});catReview?.render(now);renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
