@@ -52,7 +52,7 @@ function flower(x,z,i=0){const g=new THREE.Group();g.position.set(x,.06,z);world
 for(let i=0;i<35;i++){const x=(Math.sin(i*17.1)*.5+.5)*20-10,z=(Math.sin(i*8.1+1)*.5+.5)*23-11.5;if(Math.abs(x)>1.3&&!(x>3&&z>3)&&!(x<-3&&z>3))flower(x,z,i)}
 for(let i=0;i<Math.min(state.flowers,100);i++)flower(-1.9+(i%10)*.33,7.2+Math.floor(i/10)*.36,i);
 const cats=[],palette=['#efb270','#e0ddcf','#7e7c7e','#d78b82','#aa977f','#eec5a5','#9f9aa4'];
-const jobs=['farm','farm','farm','farm','fish','fish','fish','kitchen','kitchen','kitchen','play','play','play','play','rest','rest','build','build','wander','wander'];
+const jobs=['farm','fish','kitchen','build','wander','farm','play','rest','build','farm','kitchen','kitchen','kitchen','wander','wander','build','farm','rest','play','fish'];
 const zones={farm:[-6.8,6.3,2.7,2.8],fish:[6.6,6.8,2.3,1.7],kitchen:[-3.1,-6.1,2.5,2],play:[3.1,1.1,3.3,2.7],rest:[-6.4,-7,2,1.5],build:[4.5,-6,2,2],wander:[0,0,8,9]};
 for(let i=0;i<20;i++){const group=new THREE.Group();world.add(group);const tint=mat(palette[i%7]),inner=mat('#efb2ae'),eyes=mat('#263f34');
 ball(0,.34,0,.35,tint,group).scale.set(1,.83,1.2);ball(0,.76,.2,.34,tint,group);
