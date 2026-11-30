@@ -34,7 +34,7 @@ export function mountV11({scene,world,camera,screen,cats,announce,burst,username
   if(e.type==='golden'){notify('🌟 MÈO VÀNG XUẤT HIỆN! CẢ LÀNG ƠI!');burst(0,0,'✨',22);focus(0,0)}
   if(e.type==='jar_complete'){notify('🎉 HOÀN THÀNH '+e.objective+'! Cảm ơn: '+(e.contributors.join(', ')||'cả làng'));burst(0,0,'🎊',25);focus(0,0)}
   if(e.type==='like_milestone'){notify('🐟 MƯA CÁ! Đạt '+e.likes+' lượt tim!');burst(-6,5,'🐟',30);focus(-6,5)}
-  if(e.type==='tribute'){notify('🎁 Cảm ơn '+safe(e.name)+'!');focus(e.type==='rose'?-6:0,e.type==='rose'?5:0);if('speechSynthesis' in window&&window.speechSynthesis&&window.speechSynthesis.speaking===false){const utter=new SpeechSynthesisUtterance('Cảm ơn '+safe(e.name)+' đã ủng hộ làng mèo!');utter.lang='vi-VN';utter.rate=1.05;try{window.speechSynthesis.speak(utter)}catch{}}}
+  if(e.type==='tribute'){notify('🎁 Cảm ơn '+safe(e.name)+'!');focus(e.type==='rose'?-6:0,e.type==='rose'?5:0);if(window.__catVillageOperator20?.voiceEnabled&&'speechSynthesis' in window&&window.speechSynthesis&&window.speechSynthesis.speaking===false){const utter=new SpeechSynthesisUtterance('Cảm ơn '+safe(e.name)+' đã ủng hộ làng mèo!');utter.lang='vi-VN';utter.rate=1.05;try{window.speechSynthesis.speak(utter)}catch{}}}
   if(e.type==='race_start'){notify('🏁 6 chú mèo bắt đầu cuộc đua!');focus(0,0)}
   if(e.type==='race_end'){notify('🏆 Mèo số '+e.winner+' chiến thắng! '+(e.winners.join(', ')||'Cả làng')+' cổ vũ!');focus(0,0)}
   if(e.type==='guest_join')notify('🐱 '+safe(e.guest.name)+' đến quảng trường!') }});
