@@ -11,7 +11,7 @@ function decorWorld(world,asset,index){const group=new THREE.Group();world.add(g
  if(asset.id==='bench'){make(group,beam,m.stone,0,.36,0,1.35,.19,.55);for(const dx of [-.5,.5])make(group,beam,m.brown,dx,.17,0,.12,.35,.42);make(group,beam,m.stone,0,.8,-.25,1.35,.75,.13)}
  return group}
 const sanitize=s=>String(s||'Khách').replace(/[<>]/g,'').slice(0,30);
-export function mountProgress12({world,cats,screen,announce,burst,username}){
+export function mountProgress12({world,cats,screen,announce,burst,username,onLevelUp=()=>{}}){
  const panel=document.querySelector('.panel'),section=document.createElement('section');section.className='progress12-panel';section.innerHTML='<h3>🏡 V1.2-3 — Cấp làng & bộ sưu tập</h3><p id="p12-level">Lv1/10</p><div class="p12-meter"><div id="p12-levelbar"></div></div><p id="p12-stats"></p><details open><summary>📚 Bộ sưu tập (hoa/cá/món)</summary><div id="p12-collections"></div></details><p id="p12-achievements">🏅 Chưa mở thành tựu</p><h3>🪑 Mua trang trí bằng điểm làng</h3><div class="progress12-buttons" id="p12-decor"></div><div class="progress12-buttons"><button id="p12-sound">🔇 Bật nhạc + SFX</button><button id="p12-photo">📸 Lưu ảnh bằng bảng V1.2-1</button></div><p>🔊 Nhạc nền gốc phát bằng Web Audio; cần bật thủ công. Không thu thập dữ liệu TikTok.</p>';
  panel.appendChild(section);
  const banner=document.createElement('div');banner.className='p12-banner';screen.appendChild(banner);let bannerUntil=0;
@@ -19,7 +19,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username}){
  const faces=[];for(let i=0;i<cats.length;i++){const group=cats[i]?.group;if(!group)continue;const face=new THREE.Group();face.position.set(0,.8,.52);group.add(face);const eyes=[];for(const x of [-.14,.14])eyes.push(make(face,sphere,mat('#233b3d'),x,0,0,.052,.055,.025));const mouth=make(face,beam,mat('#765a56'),0,-.14,.01,.09,.02,.02);faces.push({face,eyes,mouth,i})}
  const audio=new VillageAudio();
  const model=new Progress12({storage:localStorage,onEffect:e=>{
-  if(e.type==='level_up'){popup('🏡 LÀNG LÊN CẤP '+e.level+'! Nhờ '+sanitize(e.by));burst(0,0,'🎊',22);audio.sfx('achievement')}
+  if(e.type==='level_up'){onLevelUp(e);popup('🏡 LÀNG LÊN CẤP '+e.level+'! Nhờ '+sanitize(e.by));burst(0,0,'🎊',22);audio.sfx('achievement')}
   if(e.type==='collection'){popup('📖 SƯU TẦM: '+e.name+' · '+sanitize(e.by));burst(0,0,'✨',10);audio.sfx('flower')}
   if(e.type==='achievement'){popup('🏅 '+e.label+'! Cảm ơn '+sanitize(e.by));burst(0,0,'⭐',18);audio.sfx('achievement')}
   if(e.type==='decor_bought'){decorWorld(world,e,model.data.decor.length-1);popup('🏡 '+e.name+' · Tặng bởi '+sanitize(e.by));audio.sfx('bell')}
@@ -60,7 +60,7 @@ export function mountProgress12({world,cats,screen,announce,burst,username}){
   const s=wellbeing?.stats||{hunger:80,joy:80,safety:80};
   for(const f of faces){const low=s.hunger<30||s.joy<30||s.safety<30;const sleeping=hour>=22||hour<5;const sleepy=s.hunger<20||sleeping;const excited=t<bannerUntil;
    const scale=sleepy?.13:low?.66:excited?1.24:1;
-   for(const eye of f.eyes)eye.scale.y=.06*scale+Math.sin(t*.002+f.i)*.002;
+   for(const eye of f.eyes)eye.scale.y=.055*scale+Math.sin(t*.002+f.i)*.002;
    f.mouth.scale.x=low?.6:excited?1.4:1;
    f.face.rotation.z=low?-.1:Math.sin(t*.001+f.i)*.025;
   }
