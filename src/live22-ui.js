@@ -22,7 +22,7 @@ function face(ctx,x,y,r,color='#ffe0a7',avatarUrl=''){
 function text(ctx,str,x,y,{size=18,color='#fff8dd',align='left',weight=800,stroke=true}={}){
  ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';if(stroke){ctx.strokeStyle='#1b2635';ctx.lineWidth=Math.max(2,size*.28);ctx.strokeText(str,x,y)}ctx.fillStyle=color;ctx.fillText(str,x,y);
 }
-function draw(ctx,snapshot,models,t,hideNames=false){
+function draw(ctx,snapshot,models,t,hideNames=false,fx={}){
  const {territory,race,boss}=snapshot;ctx.clearRect(0,0,600,640);
  const fill=(color,x,y,w,h,r=0)=>{ctx.fillStyle=color;if(r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}else ctx.fillRect(x,y,w,h)};
  // Split-screen territory claim and a fully animated downhill six-cat race.
@@ -36,6 +36,21 @@ function draw(ctx,snapshot,models,t,hideNames=false){
   const own=territory.grid[y*V22_W+x];
   fill(own===1?'#ef985c':own===2?'#68c7e6':'#497666',x0+x*(cell+gap),y0+y*(cell+gap),cell,cell,3);
   if(own){ctx.globalAlpha=.35;fill(own===1?'#fdd19a':'#cef5ff',x0+x*(cell+gap)+3,y0+y*(cell+gap)+3,cell*.38,cell*.38,2);ctx.globalAlpha=1}
+ }
+ // Every visible gift marks an actual newly claimed tile, with one kitten-ball for rose.
+ if(fx.paint&&t<fx.paint.until&&fx.paint.index>=0){
+  const i=fx.paint.index,px=x0+(i%V22_W)*(cell+gap)+cell/2,py=y0+Math.floor(i/V22_W)*(cell+gap)+cell/2;
+  ctx.globalAlpha=.42+.5*Math.abs(Math.sin(t*.014));ctx.strokeStyle=fx.paint.team==='cam'?'#fff0ad':'#d2f6ff';
+  ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py,18+Math.abs(Math.sin(t*.012))*13,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  face(ctx,px,py,11,fx.paint.team==='cam'?'#ffd38a':'#a3e5f8',hideNames?'':fx.paint.avatar);
+ }
+ if(fx.boss&&t<fx.boss.until){
+  const progress=Math.min(1,Math.max(0,1-(fx.boss.until-t)/3800));
+  const bx=fx.boss.team==='cam'?45+progress*180:256-progress*180,by=225+Math.sin(t*.008)*26;
+  ctx.globalAlpha=.32;ctx.fillStyle=fx.boss.team==='cam'?'#f7a560':'#71c8ed';
+  ctx.beginPath();ctx.arc(bx,by,33+Math.sin(t*.018)*4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  face(ctx,bx,by,30,fx.boss.team==='cam'?'#ffd38a':'#a9eaff',hideNames?'':fx.boss.avatar);
+  text(ctx,'🌟 BOSS MÈO',bx,by+39,{size:13,align:'center',color:'#fff0c0'});
  }
  // Animate territory kittens/balls on the grid with source user's identity (not simulated donations).
  const roster=[...models.actors.values()].sort((a,b)=>b.lastSeen-a.lastSeen);const tiles=roster.slice(0,6);
@@ -82,7 +97,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
  const model=new VillageLive22({storage,onEffect:e=>notifyEvent(e)});
  const stage=root.querySelector('#v22-stage'),ctx=stage.getContext('2d',{alpha:true});
  const toast=root.querySelector('#v22-toast'),miu=root.querySelector('#v22-miu');
- let toastUntil=0,lastHud=0,lastCanvas=0,lastSpeechAt=0,quizIndex=0,mode='all',lastMark=0;
+ let toastUntil=0,lastHud=0,lastCanvas=0,lastSpeechAt=0,quizIndex=0,mode='all',lastMark=0;const fx={paint:null,boss:null};
  function popup(s,duration=3200){toast.textContent=s;toast.classList.add('show');toastUntil=performance.now()+duration;announce(s)}
  function speak(message){const operator=getOperator();if(!operator?.voiceEnabled||!('speechSynthesis' in window)||window.speechSynthesis.speaking)return false;
   if(performance.now()-lastSpeechAt<3500)return false;lastSpeechAt=performance.now();
@@ -96,9 +111,11 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
   'Mình là Miu, hôm nay làng vui vì có bạn ghé thăm!'
  ];
  function notifyEvent(e){
+  if(e.type==='paint'){const u=model.user(e.name);fx.paint={index:e.index,team:e.team,name:e.name,avatar:u.avatar,until:performance.now()+1700}}
+
   if(e.type==='kitten_join'){popup('🐱 '+e.name+' đã có mèo con trong làng!');burst(0,0,'🐱',6)}
   if(e.type==='follow_welcome'){popup('🎉 CHÀO MỪNG '+e.name+' FOLLOW LÀNG MÈO!',3800);miuSay('Miu chào '+e.name+' đến với làng mèo!',true)}
-  if(e.type==='gift_burst'){popup('🎁 '+e.name+' · '+(e.kind==='rose'?'🌹 HOA HỒNG':e.kind==='boss'?'🌟 QUÀ LỚN':'🐟 QUÀ')+' · ĐẤT + TỐC + SÁT THƯƠNG',3000);burst(0,0,e.kind==='rose'?'🌹':'⚡',14)}
+  if(e.type==='gift_burst'){if(e.kind==='boss'){const u=model.user(e.name);fx.boss={team:u.team||'cam',avatar:u.avatar,until:performance.now()+3800}}popup('🎁 '+e.name+' · '+(e.kind==='rose'?'🌹 HOA HỒNG':e.kind==='boss'?'🌟 QUÀ LỚN':'🐟 QUÀ')+' · ĐẤT + TỐC + SÁT THƯƠNG',3000);burst(0,0,e.kind==='rose'?'🌹':'⚡',14)}
   if(e.type==='territory_winner'){const label=e.winner==='cam'?'🟠 ĐỘI CAM':e.winner==='xanh'?'🔵 ĐỘI XANH':'🤝 HÒA';popup('🏆 '+label+' CHIẾN THẮNG! '+e.cam+' : '+e.xanh,5800);burst(0,0,'🎊',20)}
   if(e.type==='race_winner'){popup('🏁 MÈO '+e.winner+' THẮNG! '+(e.names.join(', ')||'Chưa có người chọn đúng'),5500);burst(0,0,'🏆',20);miuSay('Chúc mừng '+(e.names[0]||'mèo số '+e.winner)+' chiến thắng!',true)}
   if(e.type==='boss_defeated'){popup('🐟🌧️ CÁO BỊ ĐUỔI! MƯA CÁ VÀ RƯƠNG CHO CẢ PHÒNG!',6500);burst(0,0,'🐟',45);miuSay('Cảm ơn cả phòng! Chúng ta đã cứu làng và nhận rương!',true)}
@@ -137,7 +154,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
    root.querySelector('#v22-quiz').textContent=quiz?('🧠 '+quiz.q+' · '+ss(s.quiz.until-s.time)+(s.quiz.answerTaken?' · ĐÃ CÓ NGƯỜI ĐÚNG':' · TRẢ LỜI NGAY')):'🧠 MIU ĐỐ SAU '+ss(s.quiz.nextAt-s.time)+' · Gõ đáp án miễn phí';
    root.querySelector('#v22-top3').textContent='🏆 TOP 3 · '+(s.top.map((u,i)=>(i+1)+'. '+u.name+' '+u.score+'đ').join('  •  ')||'Bình luận để lên bảng!');
   }
-  if(ctx&&now-lastCanvas>41){lastCanvas=now;draw(ctx,model.snapshot(),model,now,getOperator()?.hideNames)}
+  if(ctx&&now-lastCanvas>41){lastCanvas=now;draw(ctx,model.snapshot(),model,now,getOperator()?.hideNames,fx)}
  }
  return {model,handle,render,root,qa,miuSay};
 }
