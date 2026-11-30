@@ -37,6 +37,9 @@ function treeInstance(root,count=95){const trunk=new THREE.InstancedMesh(cylinde
 function flowers(root,count=130){const petals=new THREE.InstancedMesh(sphere,mats.flower,count),temp=new THREE.Object3D();let n=0;for(let i=0;i<count*4&&n<count;i++){const x=rnd(i*5+11)*40-20,z=rnd(i*13+18)*40-20;const near=DISTRICTS21.some(d=>Math.hypot(d.x-x,d.z-z)<3.9);if(!near||Math.abs(x)<.8||Math.abs(z)<.8)continue;temp.position.set(x,.15+rnd(i)*.15,z);temp.scale.set(.13,.15,.13);temp.updateMatrix();petals.setMatrixAt(n++,temp.matrix)}petals.count=n;petals.instanceMatrix.needsUpdate=true;root.add(petals)}
 function district(root,d,i){const g=new THREE.Group();g.position.set(d.x,0,d.z);root.add(g);part(g,cube,i%3?mats.grass:mats.earth,0,-.08,0,6.1,.16,5.3);
  const houses=['homes','market','kitchen','workshop','school','clinic'];if(houses.includes(d.id)){cottage(g,-1.25,-1.1,i);cottage(g,1.2,-.5,i+1)}
+ if(!houses.includes(d.id))cottage(g,-1.85,-1.45,i+3);
+ for(const dx of [-2.55,2.55]){part(g,cylinder,mats.wood,dx,.9,-2,.065,1.8,.065);part(g,sphere,mats.gold,dx,1.85,-2,.23,.26,.23)}
+ part(g,cube,mats.wood,1.35,.31,2,1.05,.17,.4);for(const dx of [.95,1.75])part(g,cube,mats.wood,dx,.14,2,.1,.3,.25);
  if(d.id==='homes'){cottage(g,-1.2,1.15,2);cottage(g,1.3,1.35,1)}
  if(d.id==='farm'||d.id==='hill'){for(let k=0;k<24;k++){const x=(k%6-2.5)*.83,z=(Math.floor(k/6)-1.5)*1.0;part(g,cube,mats.earth,x,.045,z,.62,.09,.63);part(g,sphere,k%3?mats.green:mats.gold,x,.29,z,.22,.27,.22)}}
  if(d.id==='bamboo'){for(let k=0;k<18;k++){const x=(k%6-2.5)*.78,z=(Math.floor(k/6)-1)*1.3;part(g,cylinder,mats.green,x,1.05,z,.08,2.1,.08);part(g,cone,mats.dark,x,2.17,z,.2,.55,.2)}}
