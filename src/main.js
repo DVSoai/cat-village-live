@@ -9,6 +9,7 @@ import { mountEvents12 } from './events12-scene.js';
 import { mountProgress12 } from './progress12-scene.js';
 import {upgradeResidentCats,animateResidentCats,CAT_ROSTER} from './cat-rig.js';
 import {mountCatReview} from './cat-review.js';
+import {AdaptiveQuality,clampCatPosition} from './performance20.js';
 let catReview=null;
 let progress12=null;
 let events12=null;
@@ -28,7 +29,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#c9e7eb');scene.
 const camera=new THREE.OrthographicCamera(-9.2,9.2,16.36,-16.36,.1,120);camera.position.set(21,29,29);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;screen.insertBefore(renderer.domElement,screen.firstChild);
 const hemi=new THREE.HemisphereLight(0xeaffec,0x789278,2.35);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffecb0,3);sun.position.set(-9,19,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-23;sun.shadow.camera.right=23;sun.shadow.camera.top=23;sun.shadow.camera.bottom=-23;sun.shadow.normalBias=.03;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffecb0,3);sun.position.set(-9,19,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-23;sun.shadow.camera.right=23;sun.shadow.camera.top=23;sun.shadow.camera.bottom=-23;sun.shadow.normalBias=.03;scene.add(sun);
 const world=new THREE.Group();scene.add(world);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 const M={grass:mat('#96bf79'),soil:mat('#936a4b'),path:mat('#ead9a7'),wood:mat('#a87650'),water:new THREE.MeshStandardMaterial({color:'#70c5d3',transparent:true,opacity:.82,roughness:.17,metalness:.1})};
@@ -95,12 +96,15 @@ for(const [id,type,data] of [['chat','chat','Xin chào Làng Mèo!'],['like','li
 document.getElementById('day').onclick=()=>{state.night=!state.night;persist()};
 function resize(){const w=screen.clientWidth,h=screen.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;camera.left=-16.36*aspect;camera.right=16.36*aspect;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
 const perf=document.createElement('div');perf.className='perf-readout';perf.textContent='Đang đo FPS…';document.querySelector('.panel').appendChild(perf);
-let perfStart=performance.now(),perfFrames=0,lowSamples=0,quality=Math.min(devicePixelRatio,2),lastClock='';
+let quality=Math.min(devicePixelRatio,1.5),lastClock='';
+const governor=new AdaptiveQuality({initialDpr:quality,maxDpr:Math.min(1.5,devicePixelRatio),minDpr:.65});
+renderer.setPixelRatio(quality);resize();
+let lastReportedFps=0;
 let last=performance.now(),elapsed=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;perfFrames++;if(now-perfStart>=2000){const fps=perfFrames*1000/(now-perfStart);const w=screen.clientWidth,h=screen.clientHeight;perf.textContent='FPS: '+fps.toFixed(1)+' · '+w+'×'+h+' · '+(Math.abs(w/h-9/16)<.004?'9:16':'Sai tỷ lệ')+' · '+renderer.info.render.calls+' draw calls · DPR '+quality.toFixed(2);lowSamples=fps<28?lowSamples+1:0;if(lowSamples>=3&&quality>0.75){quality=Math.max(.75,quality-.25);renderer.setPixelRatio(quality);resize();lowSamples=0}perfFrames=0;perfStart=now;}state.clock=(state.clock+dt/(30*60))%1;const hour=Math.floor(state.clock*24),minute=Math.floor(state.clock*1440)%60,night=state.night||hour>=19||hour<6;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;const sample=governor.sample(now);if(sample){lastReportedFps=sample.fps;const w=screen.clientWidth,h=screen.clientHeight;perf.textContent='FPS đo: '+sample.fps.toFixed(1)+' (thấp nhất '+sample.minObserved.toFixed(1)+') · '+w+'×'+h+' · '+(Math.abs(w/h-9/16)<.004?'9:16':'Sai tỷ lệ')+' · '+renderer.info.render.calls+' draw calls · DPR '+sample.dpr.toFixed(2);if(sample.changed){quality=sample.dpr;renderer.setPixelRatio(quality);resize()}renderer.shadowMap.enabled=quality>=.95}state.clock=(state.clock+dt/(30*60))%1;const hour=Math.floor(state.clock*24),minute=Math.floor(state.clock*1440)%60,night=state.night||hour>=19||hour<6;
 sun.intensity=THREE.MathUtils.lerp(sun.intensity,night?.55:3,dt*2);hemi.intensity=THREE.MathUtils.lerp(hemi.intensity,night?.9:2.35,dt*2);scene.background.set(night?'#3b5667':'#c9e7eb');scene.fog.color.set(night?'#3b5667':'#c9e7eb');
 const clockText=(night?'🌙':'☀️')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'<br>🐱 20 cư dân';if(clockText!==lastClock){document.getElementById('clock').innerHTML=clockText;lastClock=clockText;}
-for(const c of cats){if(v11RaceMove(c,now))continue;c.waiting-=dt;if(c.waiting<=0){const v=c.target.clone().sub(c.group.position);v.y=0;if(v.length()<.22){c.target.set(c.zone[0]+(Math.random()-.5)*c.zone[2]*2,0,c.zone[1]+(Math.random()-.5)*c.zone[3]*2);c.waiting=.8+Math.random()*3}else{v.normalize();c.group.position.addScaledVector(v,dt*c.speed*(night?.45:1)*(retentionModel?.data?.stats?.hunger<25?.5:1));c.group.rotation.y=Math.atan2(v.x,v.z);c.group.position.y=Math.sin(elapsed*12+c.phase)*.035}}else c.group.position.y=Math.sin(elapsed*2+c.phase)*.015;if(now<festivalUntil)c.group.position.y+=Math.max(0,Math.sin(elapsed*8+c.phase))*.13}
+for(const c of cats){clampCatPosition(c.group.position);if(v11RaceMove(c,now))continue;c.waiting-=dt;if(c.waiting<=0){const v=c.target.clone().sub(c.group.position);v.y=0;if(v.length()<.22){c.target.set(c.zone[0]+(Math.random()-.5)*c.zone[2]*2,0,c.zone[1]+(Math.random()-.5)*c.zone[3]*2);c.waiting=.8+Math.random()*3}else{v.normalize();c.group.position.addScaledVector(v,dt*c.speed*(night?.45:1)*(retentionModel?.data?.stats?.hunger<25?.5:1));c.group.rotation.y=Math.atan2(v.x,v.z);c.group.position.y=Math.sin(elapsed*12+c.phase)*.035}}else c.group.position.y=Math.sin(elapsed*2+c.phase)*.015;if(now<festivalUntil)c.group.position.y+=Math.max(0,Math.sin(elapsed*8+c.phase))*.13;clampCatPosition(c.group.position)}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.y+=dt*.8;p.x+=p.drift*dt;vector.set(p.x,p.y,p.z).project(camera);p.div.style.left=((vector.x+1)/2*screen.clientWidth)+'px';p.div.style.top=((-vector.y+1)/2*screen.clientHeight)+'px';p.div.style.opacity=Math.min(1,p.life);if(p.life<=0){p.div.remove();particles.splice(i,1)}}
 v11Render(now,dt);retentionRender(now,dt);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt);progress12?.render(now,dt,hour,retentionModel?.snapshot());animateResidentCats(cats,now,dt,{night,stats:retentionModel?.data?.stats,race:village11?.village?.data?.race?.phase==='running',detail:camera.zoom>1.6});catReview?.render(now);renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
 const village11=mountV11({scene,world,camera,screen,cats,announce,burst,username:who,baselineState:state});
