@@ -255,3 +255,10 @@ body.overlay-mode .v22-layer .v22-rule{background:#203f3cee}
  body:not(.overlay-mode) .screen.v22-active .v22-layer{gap:2px}
  body:not(.overlay-mode) .screen.v22-active .v22-toast{padding:6px}
 }
+
+
+/* Visible Miu host character next to dialogue, inside the broadcast rather than the operator menu. */
+.v22-miu{display:flex;align-items:center;gap:6px}
+.v22-miu::before{content:"😺";flex:none;display:grid;place-items:center;width:clamp(28px,8cqw,43px);height:clamp(28px,8cqw,43px);font-size:clamp(21px,6cqw,35px);border:2px solid #d2a36c;border-radius:999px;background:#ffdea9;animation:v22-miu-bob 1.5s ease-in-out infinite}
+@keyframes v22-miu-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.v22-miu::before{animation:none}}
