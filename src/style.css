@@ -80,3 +80,10 @@
 .cat-qa-description{color:#dcf0d2!important}
 .cat-qa-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
 .panel .cat-qa-buttons button{font-size:10px;padding:7px 3px;margin:0}
+
+
+/* V1.2 final QA: a tall operator panel must not push the 9:16 stream canvas
+   below the fold. Keep the LIVE viewport top-aligned on desktop. */
+.layout{align-items:flex-start}
+.screen{position:sticky;top:12px}
+@media(max-width:850px){.screen{position:relative;top:auto}}
