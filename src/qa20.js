@@ -6,5 +6,4 @@ export class QAMonitor {
  event(type){if(Object.hasOwn(this.events,type))this.events[type]++}
  error(message){if(this.errors.length<100)this.errors.push(String(message).slice(0,250))}
  report({renderer='',resolution='',dpr=null}={}){return {schema:'cat-village-qa/v2',startedAt:new Date(this.startedAt).toISOString(),endedAt:new Date(this.now()).toISOString(),seconds:Math.floor((this.now()-this.startedAt)/1000),fps:{samples:this.samples,min:this.fpsMin,max:this.fpsMax,average:this.samples?Math.round(this.fpsSum/this.samples*10)/10:null,under30:this.below30},frames:this.frames,stalls:this.stalls,invalidCats:this.invalidCats,events:{...this.events},errors:[...this.errors],renderer,resolution,dpr}}
- }
 }
