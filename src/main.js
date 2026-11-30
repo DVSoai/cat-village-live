@@ -7,6 +7,7 @@ import { mountRetention } from './retention-ui.js';
 import { mountVillage12 } from './v12-scene.js';
 import { mountEvents12 } from './events12-scene.js';
 import { mountProgress12 } from './progress12-scene.js';
+import {upgradeResidentCats,animateResidentCats,CAT_ROSTER,CAT_ACTIONS} from './cat-rig.js';
 let progress12=null;
 let events12=null;
 let v12=null;
@@ -61,6 +62,8 @@ for(const s of [-1,1])for(const front of [-1,1])ball(s*.24,.12,front*.18,.12,tin
 const tail=cyl(0,.48,-.44,.085,.56,tint,group);tail.rotation.x=.72;
 const job=jobs[i],zone=zones[job];group.position.set(zone[0]+(Math.random()-.5)*zone[2],0,zone[1]+(Math.random()-.5)*zone[3]);
 cats.push({group,job,zone,target:new THREE.Vector3(zone[0],0,zone[1]),speed:.55+Math.random()*.35,phase:Math.random()*Math.PI*2,waiting:Math.random()*5})}
+// Replace only the original placeholder meshes, keeping all 20 gameplay roots and their IDs.
+upgradeResidentCats(cats,world);
 const particles=[],vector=new THREE.Vector3();
 function burst(x,z,symbol,count=8){count=Math.min(count,Math.max(0,96-particles.length));for(let i=0;i<count;i++){const div=document.createElement('div');div.textContent=symbol;div.style.cssText='position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;font-size:24px;text-shadow:0 2px 4px #0007;';screen.appendChild(div);particles.push({div,x:x+(Math.random()-.5)*3,z:z+(Math.random()-.5)*3,y:1,life:2+Math.random(),drift:(Math.random()-.5)*.7})}}
 let eventTimer,festivalUntil=0;function announce(msg){const el=document.getElementById('event');el.textContent=msg;el.style.opacity=1;clearTimeout(eventTimer);eventTimer=setTimeout(()=>el.style.opacity=.48,5500)}
@@ -97,7 +100,7 @@ sun.intensity=THREE.MathUtils.lerp(sun.intensity,night?.55:3,dt*2);hemi.intensit
 const clockText=(night?'🌙':'☀️')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+'<br>🐱 20 cư dân';if(clockText!==lastClock){document.getElementById('clock').innerHTML=clockText;lastClock=clockText;}
 for(const c of cats){if(v11RaceMove(c,now))continue;c.waiting-=dt;if(c.waiting<=0){const v=c.target.clone().sub(c.group.position);v.y=0;if(v.length()<.22){c.target.set(c.zone[0]+(Math.random()-.5)*c.zone[2]*2,0,c.zone[1]+(Math.random()-.5)*c.zone[3]*2);c.waiting=.8+Math.random()*3}else{v.normalize();c.group.position.addScaledVector(v,dt*c.speed*(night?.45:1)*(retentionModel?.data?.stats?.hunger<25?.5:1));c.group.rotation.y=Math.atan2(v.x,v.z);c.group.position.y=Math.sin(elapsed*12+c.phase)*.035}}else c.group.position.y=Math.sin(elapsed*2+c.phase)*.015;if(now<festivalUntil)c.group.position.y+=Math.max(0,Math.sin(elapsed*8+c.phase))*.13}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.y+=dt*.8;p.x+=p.drift*dt;vector.set(p.x,p.y,p.z).project(camera);p.div.style.left=((vector.x+1)/2*screen.clientWidth)+'px';p.div.style.top=((-vector.y+1)/2*screen.clientHeight)+'px';p.div.style.opacity=Math.min(1,p.life);if(p.life<=0){p.div.remove();particles.splice(i,1)}}
-v11Render(now,dt);retentionRender(now,dt);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt);progress12?.render(now,dt,hour,retentionModel?.snapshot());renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
+v11Render(now,dt);retentionRender(now,dt);sceneEvents?.render(now,dt);v12?.render(now,dt);events12?.render(now,dt);progress12?.render(now,dt,hour,retentionModel?.snapshot());animateResidentCats(cats,now,dt,{night,stats:retentionModel?.data?.stats,race:village11?.village?.data?.race?.phase==='running'});renderer.render(scene,camera)}requestAnimationFrame(frame);setInterval(persist,12000);
 const village11=mountV11({scene,world,camera,screen,cats,announce,burst,username:who,baselineState:state});
 v11Render=village11.render;v11RaceMove=village11.raceMove;
 const originalHandler=window.handleTikTokEvent;
@@ -115,3 +118,6 @@ window.__catVillageEvents12=events12.model;
 window.__catVillageProgress12=progress12.model;
 window.__catVillage11=village11.village;
 
+
+// Read-only QA: inspect the exact 20 resident profiles, independent from gifts/TikTok.
+window.catVillageCatRoster=CAT_ROSTER;
