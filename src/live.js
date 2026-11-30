@@ -24,7 +24,8 @@ export function normalizeEvent(message){
  const giftName=String(d.giftName??d.gift?.name??'').trim().slice(0,80),diamonds=Number(d.diamondCount??d.gift?.diamondCount??0),count=bounded(d.repeatCount);
  const coins=Number.isFinite(diamonds)&&diamonds>0?diamonds:0;
  const result={type:giftClass(giftName.toLowerCase(),coins),user,data:count,...(coins?{coins}:{}),...avatarFields};
- // giftId identifies gift PRODUCT, not a unique transaction; never dedupe on giftId.\n const id=d.msgId??d.eventId??d.transactionId;
+ // giftId identifies gift PRODUCT, not a unique transaction; never dedupe on giftId.
+ const id=d.msgId??d.eventId??d.transactionId;
  if(id!==undefined&&id!==null&&String(id).length<100)result.id=String(id);
  return result;
 }
