@@ -101,13 +101,13 @@ export class VillageLive22 {
   const payload=data&&typeof data==='object'?data:{count:typeof data==='number'?data:1};
   const message=type==='chat'?(typeof data==='string'?data:payload.text||''):'';
   const u=this.user(name,payload.avatar);const actor=this.kitten(name,payload.avatar);
-  if(type==='chat'){this.command(name,message);if(!u.team){this.team(name,'cam')}if(!message.startsWith('!')){this.paint(u.team,1,name);this.emit('miu_chat',{name:u.name,message:message.slice(0,75)})}}
+  if(type==='chat'){this.command(name,message);if(!u.team){this.team(name,'cam')}if(!message.startsWith('!')){this.paint(u.team,1,name)}this.emit('miu_chat',{name:u.name,message:message.slice(0,75)})}
   if(type==='like'){const n=bounded(payload.count??1,1,1000);u.likes+=n;actor.jumpUntil=this.now()+2400;this.emit('kitten_jump',{name:u.name,likes:n});this.paint(u.team||'cam',Math.max(1,Math.floor(n/100)),name)}
   if(type==='follow'){this.emit('follow_welcome',{name:u.name});actor.jumpUntil=this.now()+3500;this.paint(u.team||'cam',3,name)}
   if(type.startsWith('gift_')){const coins=bounded(payload.coins??(type==='gift_rose'?1:type==='gift_super'?100:10),1,20000),count=bounded(payload.count??1,1,100);
    const rose=type==='gift_rose';const big=type==='gift_super'||coins>=100;
    this.paint(u.team||'cam',big?Math.min(32,Math.ceil(coins/20)):rose?Math.min(30,count):Math.min(12,Math.ceil(coins/10)),name);
-   this.boost(name,big?15:rose?3:5);if(big)this.banana(name);
+   this.boost(name,big?15:rose?3:5);if(/banana|chuối|chuoi/i.test(String(payload.giftName||'')))this.banana(name);
    this.damage(name,Math.min(100,Math.max(1,Math.ceil(coins/4))*count));
    this.emit('gift_burst',{name:u.name,coins,count,kind:big?'boss':rose?'rose':'small'});
   }
