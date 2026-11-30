@@ -60,7 +60,7 @@ export const INTERACTABLES21=[
 ];
 export function createVillage21({world,camera,renderer,screen,announce=()=>{},burst=()=>{}}){
  const root=new THREE.Group();root.name='V2.1 expanded living village';world.add(root);
- part(root,cube,mats.grass,0,-.68,0,VILLAGE21_SIZE,.8,VILLAGE21_SIZE);part(root,cube,mats.earth,0,-1.13,0,VILLAGE21_SIZE+.5,.18,VILLAGE21_SIZE+.5);
+ part(root,cube,mats.grass,0,-.415,0,VILLAGE21_SIZE,.8,VILLAGE21_SIZE);part(root,cube,mats.earth,0,-1.13,0,VILLAGE21_SIZE+.5,.18,VILLAGE21_SIZE+.5);
  for(let i=-20;i<=20;i+=4){part(root,cube,mats.stone,i,.01,0,1,.055,40);part(root,cube,mats.stone,0,.01,i,40,.055,1)}
  const districtMeshes=DISTRICTS21.map((d,i)=>district(root,d,i));const treeCount=treeInstance(root,112);flowers(root,175);
  const interactive=[];for(const spot of INTERACTABLES21){const prop=new THREE.Group();prop.position.set(spot.x,0,spot.z);root.add(prop);
