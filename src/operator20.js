@@ -1,7 +1,7 @@
 import {makeBackup,importBackup,restorePrevious,resetDailyProgress} from './backup20.js';
 // Broadcaster controls remain outside the game canvas. Standalone ?overlay=1
 // hides the panel; use ?overlay=1&autolive=1 on the SAME PC as TikFinity Desktop.
-export function mountOperator20({screen,storage=localStorage,getModels=()=>({}),onMessage=()=>{}}={}){
+export function mountOperator20({screen,storage=localStorage,getModels=()=>({}),getQAReport=()=>({}),onMessage=()=>{}}={}){
  const panel=document.querySelector('.panel');
  const url=new URL(location.href);
  const overlay=url.searchParams.get('overlay')==='1';
@@ -9,7 +9,7 @@ export function mountOperator20({screen,storage=localStorage,getModels=()=>({}),
  const stored=(()=>{try{return JSON.parse(storage.getItem('catVillageOperator20')||'{}')}catch{return {}}})();
  const state={voiceEnabled:false,hideNames:overlay?url.searchParams.get('hideNames')==='1':!!stored.hideNames,paused:false,pauseStarted:0};
  const controls=document.createElement('section');controls.className='operator20';
- controls.innerHTML='<h3>🎛️ V2.0 — Bảng vận hành LIVE</h3><p>Để thu khung hình 9:16, dùng ?overlay=1&autolive=1. Chức năng lưu/khôi phục chỉ hoạt động trong trình duyệt này.</p><label><input type="checkbox" id="op20-voice"> 🔊 Cho phép xướng tên bằng tiếng Việt</label><label><input type="checkbox" id="op20-hide"> 🙈 Ẩn tên người xem trên khung LIVE</label><label><input type="checkbox" id="op20-pause"> ⏸️ Tạm dừng lịch sự kiện</label><div class="op20-buttons"><button id="op20-export">💾 Xuất JSON</button><button id="op20-import">📤 Nhập JSON</button><button id="op20-restore">↩ Khôi phục gần nhất</button><button id="op20-reset">🔄 Reset nhiệm vụ ngày</button></div><input id="op20-file" type="file" accept="application/json,.json" hidden><p class="op20-status" id="op20-status" role="status"></p>';
+ controls.innerHTML='<h3>🎛️ V2.0 — Bảng vận hành LIVE</h3><p>Để thu khung hình 9:16, dùng ?overlay=1&autolive=1. Chức năng lưu/khôi phục chỉ hoạt động trong trình duyệt này.</p><label><input type="checkbox" id="op20-voice"> 🔊 Cho phép xướng tên bằng tiếng Việt</label><label><input type="checkbox" id="op20-hide"> 🙈 Ẩn tên người xem trên khung LIVE</label><label><input type="checkbox" id="op20-pause"> ⏸️ Tạm dừng lịch sự kiện</label><div class="op20-buttons"><button id="op20-export">💾 Xuất JSON</button><button id="op20-import">📤 Nhập JSON</button><button id="op20-restore">↩ Khôi phục gần nhất</button><button id="op20-reset">🔄 Reset nhiệm vụ ngày</button><button id="op20-qa">📊 Xuất báo cáo FPS/2 giờ</button></div><input id="op20-file" type="file" accept="application/json,.json" hidden><p class="op20-status" id="op20-status" role="status"></p>';
  panel.appendChild(controls);
  const status=text=>{controls.querySelector('#op20-status').textContent=String(text);onMessage(text)};
  const voice=controls.querySelector('#op20-voice'),hide=controls.querySelector('#op20-hide'),pause=controls.querySelector('#op20-pause');
@@ -31,6 +31,7 @@ export function mountOperator20({screen,storage=localStorage,getModels=()=>({}),
  file.onchange=async()=>{const selected=file.files?.[0];if(!selected)return;if(selected.size>2_000_000){status('Tệp vượt 2 MB');return}
   if(!confirm('Nhập tệp sao lưu sẽ thay dữ liệu làng hiện tại. Bản cũ được giữ làm sao lưu gần nhất. Tiếp tục?'))return;
   try{const result=importBackup(storage,await selected.text());status('Đã nhập '+result.applied.length+' phần dữ liệu. Đang tải lại…');location.reload()}catch(e){status('Lỗi nhập JSON: '+e.message)}};
+ controls.querySelector('#op20-qa').onclick=()=>{try{const data=JSON.stringify(getQAReport(),null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cat-village-qa-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Đã xuất báo cáo FPS, sự kiện, lỗi runtime, thời lượng.')}catch(e){status('Lỗi báo cáo: '+e.message)}};
  controls.querySelector('#op20-restore').onclick=()=>{if(!confirm('Khôi phục bản sao lưu gần nhất và tải lại?'))return;try{const n=restorePrevious(storage);status('Đã khôi phục '+n+' phần dữ liệu');location.reload()}catch(e){status('Lỗi khôi phục: '+e.message)}};
  controls.querySelector('#op20-reset').onclick=()=>{if(!confirm('Reset CHỈ nhiệm vụ ngày hôm nay? Điểm và bộ sưu tập vẫn giữ.'))return;try{resetDailyProgress(storage);location.reload()}catch(e){status('Lỗi reset: '+e.message)}};
  if(overlay)controls.hidden=true;
