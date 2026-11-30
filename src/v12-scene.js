@@ -41,30 +41,30 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
  const photoFrame=document.createElement('div');photoFrame.className='v12-photo-frame';photoFrame.textContent='📸 Kỷ NIỆM LÀNG MÈO';screen.appendChild(photoFrame);
  let photoBy='',photoUntil=0,focusUntil=0,focusPoint=null,animation=null,noticeUntil=0,lastUi=0,latestPhoto=null;
  const zones={market:makeMarket(world),harbor:makeHarbor(world),grove:makeGrove(world)};
- const workers=[{id:4,job:'🎣 Thợ câu'},{id:7,job:'🥐 Thợ làm bánh'},{id:9,job:'🧵 Thợ may'},{id:12,job:'🎼 Nhạc công'}];
+ const workers=[{id:1,job:'🎣 Thợ câu'},{id:2,job:'🥐 Thợ làm bánh'},{id:3,job:'🧵 Thợ may'},{id:6,job:'🎼 Nhạc công'}];
 
  const jobStations=[
-  {id:4,at:[6.5,5.0],name:'CÂU CÁ',color:COLORS.blue},
-  {id:7,at:[-3.25,-5.7],name:'TIỆM BÁNH',color:COLORS.gold},
-  {id:9,at:[3.4,-3.55],name:'TIỆM MAY',color:COLORS.coral},
-  {id:12,at:[2.5,2.4],name:'ÂM NHẠC',color:COLORS.pink}
+  {id:1,at:[6.5,5.0],name:'CÂU CÁ',color:COLORS.blue},
+  {id:2,at:[-3.25,-5.7],name:'TIỆM BÁNH',color:COLORS.gold},
+  {id:3,at:[3.4,-3.55],name:'TIỆM MAY',color:COLORS.coral},
+  {id:6,at:[2.5,2.4],name:'ÂM NHẠC',color:COLORS.pink}
  ];
  for(const station of jobStations){const [x,z]=station.at;const stage=new THREE.Group();world.add(stage);stage.position.set(x,0,z);
   cube(stage,COLORS.wood,[0,.12,0],[1.45,.24,1.15]);
   cube(stage,station.color,[0,.35,-.42],[1.32,.12,.3]);
-  if(station.id===9){beam(stage,COLORS.wood,[.47,.6,0],[.06,.65,.06]);cube(stage,COLORS.cream,[.3,.65,0],[.5,.09,.6]);}
-  if(station.id===12){for(const dx of [-.5,.5])orb(stage,COLORS.gold,[dx,.42,-.2],[.11,.11,.11])}
-  if(station.id===7){for(const dx of [-.35,0,.35])orb(stage,COLORS.gold,[dx,.43,0],[.16,.13,.16])}
+  if(station.id===3){beam(stage,COLORS.wood,[.47,.6,0],[.06,.65,.06]);cube(stage,COLORS.cream,[.3,.65,0],[.5,.09,.6]);}
+  if(station.id===6){for(const dx of [-.5,.5])orb(stage,COLORS.gold,[dx,.42,-.2],[.11,.11,.11])}
+  if(station.id===2){for(const dx of [-.35,0,.35])orb(stage,COLORS.gold,[dx,.43,0],[.16,.13,.16])}
   // Occupation is assigned to an EXISTING permanent cat, not an extra resident.
   const resident=cats[station.id];if(resident){resident.zone=[x,z,.65,.5];resident.target.set(x,0,z)}
  }
  // Existing resident cats change outfits/tools, no changes to cats[] length.
  const jobProps=[];
  for(const {id,job} of workers){const cat=cats[id];if(!cat)continue;const g=new THREE.Group();world.add(g);
- if(id===4){beam(g,COLORS.wood,[.3,.65,.15],[.04,1.3,.04]);orb(g,COLORS.blue,[.3,.03,.2],[.10,.11,.10])}
- if(id===7){const tray=cube(g,COLORS.wood,[0,.32,.35],[.64,.1,.44]);for(let j=0;j<3;j++)orb(g,COLORS.gold,[(j-1)*.2,.44,.36],[.13,.11,.12])}
- if(id===9){cube(g,COLORS.cream,[.25,.42,.35],[.48,.4,.08]);beam(g,COLORS.wood,[-.2,.34,.3],[.035,.5,.035])}
- if(id===12){const lute=orb(g,COLORS.wood,[.06,.52,.45],[.27,.33,.1]);beam(g,COLORS.gold,[.08,.9,.45],[.04,.58,.04])}
+ if(id===1){beam(g,COLORS.wood,[.3,.65,.15],[.04,1.3,.04]);orb(g,COLORS.blue,[.3,.03,.2],[.10,.11,.10])}
+ if(id===2){const tray=cube(g,COLORS.wood,[0,.32,.35],[.64,.1,.44]);for(let j=0;j<3;j++)orb(g,COLORS.gold,[(j-1)*.2,.44,.36],[.13,.11,.12])}
+ if(id===3){cube(g,COLORS.cream,[.25,.42,.35],[.48,.4,.08]);beam(g,COLORS.wood,[-.2,.34,.3],[.035,.5,.035])}
+ if(id===6){const lute=orb(g,COLORS.wood,[.06,.52,.45],[.27,.33,.1]);beam(g,COLORS.gold,[.08,.9,.45],[.04,.58,.04])}
  jobProps.push({id,g,job});}
  const kitten=new THREE.Group();world.add(kitten);orb(kitten,COLORS.cream,[0,.29,0],[.25,.22,.29]);orb(kitten,COLORS.cream,[0,.59,.13],[.23,.25,.24]);for(const x of [-.16,.16])shape(kitten,G.cone,COLORS.coral,[x,.83,.16],[.12,.24,.12]);kitten.position.set(-.9,.06,.9);
  // Keep the kitten NPC root and route but replace its primitive body with a small articulated rig.
@@ -73,7 +73,7 @@ export function mountVillage12({world,cats,screen,camera,renderer,announce,burst
  function notice(message){sticker.textContent=message;sticker.classList.add('show');noticeUntil=performance.now()+4400;announce(message)}
  const model=new Village12({storage:window.localStorage,onEffect:e=>{
   if(e.type==='unlock'){zones[e.zone.id].group.visible=true;const lead=e.leaders.length?e.leaders.join(', '):'cả làng';notice('🎉 MỞ '+e.zone.name.toUpperCase()+'! Cảm ơn: '+lead);burst(...POS[e.zone.id],'🎊',28);focusPoint=POS[e.zone.id];focusUntil=performance.now()+4000}
-  if(e.type==='command'){const cmd=e.command,cat=cats[cmd==='!hat'?12:cmd==='!an'?7:cmd==='!tham'?14:cmd==='!nhay'?11:4];animation={cmd,cat,at:performance.now(),name:e.user};
+  if(e.type==='command'){const cmd=e.command,cat=cats[cmd==='!hat'?6:cmd==='!an'?2:cmd==='!tham'?7:cmd==='!nhay'?5:1];animation={cmd,cat,at:performance.now(),name:e.user};
     notice(pretty[cmd]+' — '+e.user);
     const x=cat?.group?.position.x||0,z=cat?.group?.position.z||0;
     burst(x,z,cmd==='!hat'?'🎵':cmd==='!an'?'🍞':cmd==='!vuot'?'💗':cmd==='!nhay'?'✨':cmd==='!chup'?'📷':'🏠',8);
