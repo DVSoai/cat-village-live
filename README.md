@@ -30,6 +30,7 @@ Một thế giới làng mèo 3D isometric 9:16 cho TikTok LIVE: **20 mèo cư d
 - **Tạm dừng sự kiện:** đóng băng lịch event có timer, vẫn giữ renderer hoạt động; khi resume dịch các mốc theo thời gian tạm dừng.
 - **Reset nhiệm vụ ngày:** cần xác nhận; chỉ reset đếm nhiệm vụ ngày, không xóa điểm.
 - **Sao lưu:** xuất JSON chỉ gồm 6 key dữ liệu gameplay, nhập tối đa 2 MB có xác thực schema, tự tạo bản sao lưu trước import và nút khôi phục gần nhất. **Không sao lưu TikTok token**.
+- **Bằng chứng chất lượng:** bấm **📊 Xuất báo cáo FPS/2 giờ** sau một phiên thử trên máy GPU Dev. Tệp JSON chứa FPS thấp nhất/trung bình, thời gian, số lần khựng hình, sự kiện 90 giây/5 phút/30 phút và lỗi JavaScript; không chứa tên người xem. Đây là số đo **trình duyệt đang chạy**, không phải số giả lập.
 - Bảng QA riêng cho 20 mèo + kitten có 9 tư thế và 6 biểu cảm; chế độ một-mèo-chỉ-dùng-để-kiểm-thử nằm ngoài khung LIVE.
 
 ## Lệnh chat miễn phí
