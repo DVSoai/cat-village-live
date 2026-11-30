@@ -40,7 +40,7 @@ function draw(ctx,snapshot,models,t,hideNames=false){
  // Animate territory kittens/balls on the grid with source user's identity (not simulated donations).
  const roster=[...models.actors.values()].sort((a,b)=>b.lastSeen-a.lastSeen);const tiles=roster.slice(0,6);
  for(let i=0;i<tiles.length;i++){const a=tiles[i],x=x0+((t*.018+i*35)%12)*(cell+gap),y=y0+((i*2+Math.floor(t*.001))%14)*(cell+gap);
-  face(ctx,x,y,8,i%2?'#8cdaed':'#ffc178',a.avatar);
+  face(ctx,x,y,8,i%2?'#8cdaed':'#ffc178',hideNames?'':a.avatar);
  }
  text(ctx,'🏁 ĐUA MÈO · 02:00',330,39,{size:23,color:'#fff6cb'});
  const left=322,right=576,top=69,width=right-left;
@@ -50,7 +50,7 @@ function draw(ctx,snapshot,models,t,hideNames=false){
   for(const v of race.obstacles){const k=left+v*width;fill('#ffe074',k,y+12,8,22,3)}
   const p=race.positions[i],x=left+Math.min(.94,p)*(width-28)+13;
   const runner=roster.find(a=>race.choiceNames?.[i]?.includes(a.name));
-  face(ctx,x,y+22,12,['#f1b46f','#c1c3ce','#fff1dd','#a19a99','#e8b28e','#d9c6f5'][i],runner?.avatar||'');
+  face(ctx,x,y+22,12,['#f1b46f','#c1c3ce','#fff1dd','#a19a99','#e8b28e','#d9c6f5'][i],hideNames?'':runner?.avatar||'');
   text(ctx,'#'+(i+1),right-5,y+11,{size:14,align:'right',color:'#ffffff'});
   if(p>.01){text(ctx,Math.round(p*100)+'%',right-5,y+34,{size:13,align:'right',color:'#f9dba8'})}
  }
@@ -63,7 +63,7 @@ function draw(ctx,snapshot,models,t,hideNames=false){
   const a=roster[(i+offset)%roster.length],col=i%7,row=Math.floor(i/7);
   const x=51+col*80,y=507+row*66;
   const hop=t<a.jumpUntil?Math.abs(Math.sin(t*.014+i)) *15:0;
-  face(ctx,x+Math.sin(t*.001+i)*4,y-hop,16,['#f0bd86','#d3d3e0','#f2e6ce','#e5abb3'][i%4],a.avatar);
+  face(ctx,x+Math.sin(t*.001+i)*4,y-hop,16,['#f0bd86','#d3d3e0','#f2e6ce','#e5abb3'][i%4],hideNames?'':a.avatar);
   if(!hideNames)text(ctx,safe(a.name).slice(0,11),x,y+23,{size:12,align:'center'});
  }
  if(!roster.length)text(ctx,'💬 Bình luận bất kỳ để có mèo mang tên bạn!',300,550,{size:20,align:'center',color:'#ffebb6'});
@@ -97,7 +97,7 @@ export function mountLive22({screen,username,announce=()=>{},burst=()=>{},storag
   if(e.type==='boss_defeated'){popup('🐟🌧️ CÁO BỊ ĐUỔI! MƯA CÁ VÀ RƯƠNG CHO CẢ PHÒNG!',6500);burst(0,0,'🐟',45);miuSay('Cảm ơn cả phòng! Chúng ta đã cứu làng và nhận rương!',true)}
   if(e.type==='quiz_start'){miuSay('CÂU ĐỐ: '+e.q,true);popup('🧠 MIU ĐỐ: '+e.q,5500)}
   if(e.type==='quiz_winner'){popup('🏅 '+e.name+' TRẢ LỜI ĐÚNG! +45 ĐIỂM!',5000);miuSay('Giỏi quá '+e.name+'! Đáp án là '+e.answer,true)}
-  if(e.type==='miu_chat'&&e.message.includes('?'))miuSay(e.name+' ơi! '+cannedAnswers[(quizIndex++)%cannedAnswers.length],true);
+  if(e.type==='miu_chat')miuSay(e.name+' ơi! '+cannedAnswers[(quizIndex++)%cannedAnswers.length],true);
   if(e.type==='race_banana')popup('🍌 '+e.name+' ĐẶT CHUỐI! MÈO '+e.cat+' BỊ TRƯỢT!',2900);
   if(e.type==='race_boost')popup('⚡ '+e.name+' TĂNG TỐC MÈO '+e.cat+'!',2900);
  }
