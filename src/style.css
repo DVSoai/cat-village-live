@@ -127,3 +127,25 @@ body.overlay-mode{background:transparent}
 body.overlay-mode .layout{padding:0;display:block;min-height:100vh}
 body.overlay-mode .screen{width:min(100vw,calc(100vh * 9/16));max-width:none;border:none;border-radius:0;box-shadow:none;position:relative;top:0;margin:auto}
 body.overlay-mode .panel{display:none}
+
+
+/* V2.0 operator controls: ALWAYS outside the 9:16 stream viewport */
+.operator20{border-top:1px solid #526a65;margin-top:17px;padding-top:12px;color:#eff4e9}
+.operator20 h3{font-size:15px;margin:6px 0 8px;color:#ffe5b9}
+.operator20 p{font-size:11px;line-height:1.5;margin:7px 0}
+.operator20 label{display:flex;align-items:center;gap:7px;padding:7px 4px;font-size:11px;cursor:pointer}
+.operator20 label input[type=checkbox]{width:15px;height:15px;flex:none;margin:0;accent-color:#c6e4a5}
+.op20-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.panel .op20-buttons button{font-size:11px;margin:0;padding:9px 5px}
+.operator20 .op20-status{font-weight:700;color:#c7e2b8;min-height:17px}
+/* Privacy mode intentionally hides any live overlay text that may contain a username;
+   the simulation and durable leaderboard still retain account names locally. */
+.screen.privacy-names .v11-guest-name,
+.screen.privacy-names .v11-toast,
+.screen.privacy-names .v12-notice,
+.screen.privacy-names .events12-popup,
+.screen.privacy-names .p12-banner,
+.screen.privacy-names .p12-viral,
+.screen.privacy-names .event,
+.screen.privacy-names .ret-top span{visibility:hidden!important}
+.screen.privacy-names .ret-top::after{content:"🔒 Đang ẩn tên người xem";font-size:9px}
