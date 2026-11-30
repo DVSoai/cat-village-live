@@ -21,6 +21,9 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  const lanterns=[];for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=3.1+(i%2)*.45;const l=add(festivalLayer,orbGeo,i%3===0?c.gold:c.red,Math.cos(a)*r,2.25,Math.sin(a)*r,.23,.29,.23);l.visible=false;lanterns.push(l)}
  // Cat-lion puppet: purely ceremonial accessory, doesn't change resident cats.
  const lion=new THREE.Group();festivalLayer.add(lion);lion.visible=false;add(lion,orbGeo,c.red,0,.6,0,.54,.44,.5);add(lion,orbGeo,c.gold,0,1.08,.27,.45,.43,.4);for(const x of [-.18,.18])add(lion,orbGeo,c.cream,x,1.15,.62,.085,.09,.06);
+ const seasonalProps=[];
+ for(let i=0;i<12;i++){const x=Math.cos(i*Math.PI/6)*3.5,z=Math.sin(i*Math.PI/6)*3.2;
+  const o=add(festivalLayer,orbGeo,i%2?c.gold:c.red,x,.34,z,.22,.23,.22);o.visible=false;seasonalProps.push(o)}
  const raindrops=[];for(let i=0;i<48;i++){const p=add(weatherLayer,orbGeo,c.rain,0,0,0,.055,.17,.055);p.visible=false;raindrops.push(p)}
  const mist=add(weatherLayer,boxGeo,new THREE.MeshBasicMaterial({color:'#d6e7ed',transparent:true,opacity:.2,depthWrite:false}),0,.25,0,21,.28,22);mist.visible=false;
  const ripples=[];for(let i=0;i<4;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.37+i*.24,.018,4,20),new THREE.MeshBasicMaterial({color:'#def9fd',transparent:true,opacity:.55}));ring.rotation.x=-Math.PI/2;ring.position.set(6.7,.2,6);ring.visible=false;weatherLayer.add(ring);ripples.push(ring)}
@@ -36,6 +39,7 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
   if(e.type==='mini_end'){pop('🏆 '+e.winner+' thắng '+({boat:'đua thuyền',fishing:'thi câu cá',flowers:'thi hái hoa'})[e.kind]+'! '+e.detail);burst(0,0,'🏆',16)}
   if(e.type==='chest_open'){pop('🎁 RƯƠNG BÍ ẨN MỞ RA: '+e.prize+'!');burst(0,0,'✨',24)}
   if(e.type==='mid_autumn'){pop('🏮 TRUNG THU LÀNG MÈO! '+safe(e.name)+' mời cả làng rước đèn!');burst(0,0,'🏮',25)}
+  if(e.type==='seasonal'){const names={tet:'🧧 TẾT LÀNG MÈO',noel:'🎄 NOEL ẤM ÁP',halloween:'🎃 HALLOWEEN DỄ THƯƠNG'};pop((names[e.season]||'🎊 HỘI LÀNG')+' — '+safe(e.name));burst(0,0,{tet:'🧧',noel:'❄️',halloween:'🎃'}[e.season]||'✨',22)}
   if(e.type==='weather'){pop(({rain:'🌧️ Mưa ghé thăm làng!',mist:'🌫️ Sương mù buổi sáng',rainbow:'🌈 Cầu vồng sau mưa!',sun:'☀️ Nắng lên, mèo ra phơi nắng!'})[e.kind])}
   if(e.type==='fish_caught'){pop('🐟 '+safe(e.name)+' câu được cá '+e.size+'cm!');burst(6,6,'🐟',7)}
   if(e.type==='flower_picked'){burst(-8,9,'🌸',5)}
@@ -43,6 +47,8 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
  for(const btn of section.querySelectorAll('[data-mini]'))btn.onclick=()=>model.startMini(btn.dataset.mini);
  section.querySelector('#events12-chest').onclick=()=>model.chest();
  section.querySelector('#events12-festival').onclick=()=>model.startFestival(username());
+ const seasonButtons=section.querySelector('.events12-buttons');
+ for(const [season,label] of [['tet','🧧 Thử Tết'],['noel','🎄 Thử Noel'],['halloween','🎃 Thử Halloween']]){const button=document.createElement('button');button.textContent=label;button.onclick=()=>model.startSeason(season,username());seasonButtons.appendChild(button)}
  const cycle=['sun','rain','rainbow','mist'];section.querySelector('#events12-rain').onclick=()=>model.setWeather(cycle[(cycle.indexOf(model.weather)+1)%cycle.length]);
  let lastUi=0,lastWeather='';
  function handle(type,user,payload){if(type==='chat'){const cmd=typeof payload==='string'?payload:payload?.text||'';model.command(user,cmd)}}
@@ -53,7 +59,8 @@ export function mountEvents12({world,screen,cats,announce,burst,username,onEvent
   const picking=s.mini?.kind==='flowers';for(let i=0;i<flowerHeads.length;i++){const o=flowerHeads[i];o.visible=picking;if(picking)o.scale.setScalar(.16+.04*Math.sin(t*3+i))}
   chest.visible=s.chestActive;if(chest.visible){chest.rotation.y=Math.sin(t*3)*.1;lid.rotation.x=Math.sin(t*7)*.3-.35;chest.position.y=.25+Math.sin(t*4)*.06}
   for(let i=0;i<lanterns.length;i++){const o=lanterns[i];o.visible=s.festivalActive;if(o.visible)o.position.y=2.2+.22*Math.sin(t*1.6+i)}
-  lion.visible=s.festivalActive;if(lion.visible){lion.position.set(Math.sin(t*1.1)*1.2,.1+.2*Math.abs(Math.sin(t*4)),Math.cos(t*1.1)*1.1);lion.rotation.y=t*1.3}
+  for(let i=0;i<seasonalProps.length;i++){const o=seasonalProps[i];o.visible=s.festivalActive&&s.season!=='mid_autumn';if(o.visible){o.position.y=.4+.14*Math.sin(t*2+i);o.material=s.season==='noel'?(i%2?c.cream:c.leaf):s.season==='halloween'?(i%2?c.gold:c.purple):(i%2?c.gold:c.red)}}
+  lion.visible=s.festivalActive&&(s.season==='mid_autumn'||s.season==='tet');if(lion.visible){lion.position.set(Math.sin(t*1.1)*1.2,.1+.2*Math.abs(Math.sin(t*4)),Math.cos(t*1.1)*1.1);lion.rotation.y=t*1.3}
   const rain=s.weather==='rain';
   if(rain&&!sheltered){sheltered=true;for(let i=0;i<cats.length;i++){const cat=cats[i];const home=rainShelter[i%rainShelter.length];cat.zone=[home[0],home[1],.8,.7];cat.target.set(home[0],0,home[1]);cat.waiting=0}}
   if(!rain&&sheltered){sheltered=false;for(let i=0;i<cats.length;i++){cats[i].zone=originalZones[i];cats[i].waiting=0}}
